@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AndroidManifest.xml | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../../index.html">Home</a><a href="../../../../../../software.html">Software Design</a><a href="../../../../../../algorithms.html" aria-current="page">Algorithms</a><a href="../../../../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../../algorithms.html">Algorithms and Data Structures</a> &rsaquo; <a href="../../../../../../code-algorithms-enhanced.html">Enhanced code</a> &rsaquo; app/src/main/AndroidManifest.xml</p>
+<h1>AndroidManifest.xml</h1>
+<p><a class="btn" href="../../../../../../code/algorithms/enhanced/app/src/main/AndroidManifest.xml" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;manifest xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    xmlns:tools=&quot;http://schemas.android.com/tools&quot;&gt;
+
+    &lt;uses-permission android:name=&quot;android.permission.SEND_SMS&quot; /&gt;
+    &lt;uses-feature android:name=&quot;android.hardware.telephony&quot; android:required=&quot;false&quot; /&gt;
+
+    &lt;application
+        android:allowBackup=&quot;true&quot;
+        android:dataExtractionRules=&quot;@xml/data_extraction_rules&quot;
+        android:fullBackupContent=&quot;@xml/backup_rules&quot;
+        android:icon=&quot;@mipmap/ic_launcher&quot;
+        android:label=&quot;@string/app_name&quot;
+        android:roundIcon=&quot;@mipmap/ic_launcher_round&quot;
+        android:supportsRtl=&quot;true&quot;
+        android:theme=&quot;@style/Theme.Project_2&quot;&gt;
+
+        &lt;!-- LoginActivity — app entry point --&gt;
+        &lt;activity
+            android:name=&quot;.LoginActivity&quot;
+            android:exported=&quot;true&quot;&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name=&quot;android.intent.action.MAIN&quot; /&gt;
+                &lt;category android:name=&quot;android.intent.category.LAUNCHER&quot; /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+
+        &lt;!-- DataGridActivity — internal screen, not directly launchable --&gt;
+        &lt;activity
+            android:name=&quot;.DataGridActivity&quot;
+            android:exported=&quot;false&quot; /&gt;
+
+        &lt;!-- SMSNotificationActivity — internal screen, not directly launchable --&gt;
+        &lt;activity
+            android:name=&quot;.SMSNotificationActivity&quot;
+            android:exported=&quot;false&quot; /&gt;
+
+    &lt;/application&gt;
+
+&lt;/manifest&gt;</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

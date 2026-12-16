@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>app.py | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../index.html">Home</a><a href="../../../software.html" aria-current="page">Software Design</a><a href="../../../algorithms.html">Algorithms</a><a href="../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../software.html">Software Design and Engineering</a> &rsaquo; <a href="../../../code-software-enhanced.html">Enhanced code</a> &rsaquo; app.py</p>
+<h1>app.py</h1>
+<p><a class="btn" href="../../../code/software/enhanced/app.py" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>&quot;&quot;&quot;Grazioso Salvare rescue dashboard (standalone Dash app).
+
+&quot;&quot;&quot;
+import base64
+import os
+
+import dash_leaflet as dl
+import pandas as pd
+import plotly.express as px
+from dash import Dash, Input, Output, State, ctx, dash_table, dcc, html, no_update
+from dotenv import load_dotenv
+
+import auth
+from CRUD_Python_Module import AnimalShelter
+from validation import ANIMAL_TYPES, SEX_VALUES, ValidationError
+
+load_dotenv()
+
+TITLE = &quot;Rebekah Frank Dashboard&quot;
+LOGO_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), &quot;assets&quot;, &quot;Grazioso Salvare Logo.png&quot;)
+
+COLUMNS = [&quot;rec_num&quot;, &quot;age_upon_outcome&quot;, &quot;animal_id&quot;, &quot;animal_type&quot;, &quot;breed&quot;, &quot;color&quot;,
+           &quot;date_of_birth&quot;, &quot;datetime&quot;, &quot;monthyear&quot;, &quot;name&quot;, &quot;outcome_subtype&quot;,
+           &quot;outcome_type&quot;, &quot;sex_upon_outcome&quot;, &quot;location_lat&quot;, &quot;location_long&quot;,
+           &quot;age_upon_outcome_in_weeks&quot;]
+
+# The three rescue filters (same breeds as the original dashboard)
+RESCUE_QUERIES = {
+    &quot;ALL&quot;: {},
+    &quot;WATER&quot;: {&quot;animal_type&quot;: &quot;Dog&quot;,
+              &quot;breed&quot;: {&quot;$regex&quot;: &quot;Labrador Retriever|Newfoundland|Chesapeake&quot;}},
+    &quot;MOUNTAIN&quot;: {&quot;animal_type&quot;: &quot;Dog&quot;,
+                 &quot;breed&quot;: {&quot;$regex&quot;: &quot;German Shepherd|Alaskan Malamute|Old English Sheepdog|Siberian Husky&quot;}},
+    &quot;DISASTER&quot;: {&quot;animal_type&quot;: &quot;Dog&quot;,
+                 &quot;breed&quot;: {&quot;$regex&quot;: &quot;Bloodhound|Bluetick Coonhound|Black and Tan Coonhound&quot;}},
+}
+
+# Labels displayed beside the animal information fields.
+FORM_FIELDS = {
+    &quot;animal_id&quot;: &quot;Animal ID&quot;, &quot;animal_type&quot;: &quot;Type&quot;, &quot;breed&quot;: &quot;Breed&quot;, &quot;color&quot;: &quot;Color&quot;,
+    &quot;name&quot;: &quot;Name&quot;, &quot;sex_upon_outcome&quot;: &quot;Sex&quot;, &quot;age_upon_outcome_in_weeks&quot;: &quot;Age (weeks)&quot;,
+    &quot;location_lat&quot;: &quot;Latitude&quot;, &quot;location_long&quot;: &quot;Longitude&quot;,
+}
+HIDDEN = {&quot;display&quot;: &quot;none&quot;}
+SHOWN = {&quot;display&quot;: &quot;block&quot;}
+INLINE = {&quot;display&quot;: &quot;inline-block&quot;}
+
+
+def load_logo():
+    &quot;&quot;&quot;Return the logo image, or None if the file isn&#x27;t there.&quot;&quot;&quot;
+    if not os.path.isfile(LOGO_FILE):
+        return None
+    with open(LOGO_FILE, &quot;rb&quot;) as f:
+        encoded = base64.b64encode(f.read()).decode()
+    return html.Center(html.Img(src=&quot;data:image/png;base64,&quot; + encoded, width=&quot;200&quot;))
+
+
+def selected_row(view_data, selected_rows):
+    &quot;&quot;&quot;get the selected animal from the dashboard table.&quot;&quot;&quot;
+    if not view_data or not selected_rows:
+        return None
+    index = selected_rows[0]
+    if 0 &lt;= index &lt; len(view_data):
+        return view_data[index]
+    return None
+
+
+def form_box(field):
+    if field == &quot;animal_type&quot;:
+        box = dcc.Dropdown(id=&quot;form-&quot; + field, options=ANIMAL_TYPES)
+    elif field == &quot;sex_upon_outcome&quot;:
+        box = dcc.Dropdown(id=&quot;form-&quot; + field, options=SEX_VALUES)
+    else:
+        box = dcc.Input(id=&quot;form-&quot; + field, type=&quot;text&quot;, style={&quot;width&quot;: &quot;100%&quot;})
+    return html.Div([html.Label(FORM_FIELDS[field]), box], style={&quot;minWidth&quot;: &quot;180px&quot;, &quot;flex&quot;: &quot;1&quot;})
+
+
+def make_layout():
+    logo = load_logo()
+    return html.Div([
+        dcc.Store(id=&quot;auth-token&quot;, storage_type=&quot;session&quot;),
+        dcc.Store(id=&quot;data-version&quot;, data=0),
+        dcc.ConfirmDialog(id=&quot;confirm-delete&quot;),
+        *([logo] if logo else []),
+        html.Center(html.H3(TITLE)),
+        html.Div([
+            html.Span(id=&quot;role-label&quot;, style={&quot;marginRight&quot;: &quot;16px&quot;, &quot;fontWeight&quot;: &quot;bold&quot;}),
+            html.Div(id=&quot;login-panel&quot;, style=INLINE, children=[
+                dcc.Input(id=&quot;admin-password&quot;, type=&quot;password&quot;, placeholder=&quot;Admin password&quot;),
+                html.Button(&quot;Log in&quot;, id=&quot;login-button&quot;, n_clicks=0),
+                html.Span(id=&quot;login-message&quot;, style={&quot;marginLeft&quot;: &quot;12px&quot;, &quot;color&quot;: &quot;#b00020&quot;}),
+            ]),
+            html.Button(&quot;Log out&quot;, id=&quot;logout-button&quot;, n_clicks=0, style=HIDDEN),
+        ], style={&quot;textAlign&quot;: &quot;right&quot;}),
+        html.Hr(),
+        dcc.RadioItems(
+            id=&quot;filter-type&quot;,
+            options=[{&quot;label&quot;: &quot;All Animals&quot;, &quot;value&quot;: &quot;ALL&quot;},
+                     {&quot;label&quot;: &quot;Water Rescue&quot;, &quot;value&quot;: &quot;WATER&quot;},
+                     {&quot;label&quot;: &quot;Mountain/Wilderness Rescue&quot;, &quot;value&quot;: &quot;MOUNTAIN&quot;},
+                     {&quot;label&quot;: &quot;Disaster/Tracking&quot;, &quot;value&quot;: &quot;DISASTER&quot;}],
+            value=&quot;ALL&quot;,
+            labelStyle={&quot;display&quot;: &quot;inline-block&quot;, &quot;margin-right&quot;: &quot;15px&quot;},
+        ),
+        dash_table.DataTable(
+            id=&quot;datatable-id&quot;,
+            columns=[{&quot;name&quot;: c, &quot;id&quot;: c} for c in COLUMNS],
+            data=[],
+            page_size=10,
+            sort_action=&quot;native&quot;,
+            filter_action=&quot;native&quot;,
+            row_selectable=&quot;single&quot;,
+            selected_rows=[0],
+            style_table={&quot;overflowX&quot;: &quot;auto&quot;},
+            style_cell={&quot;textAlign&quot;: &quot;left&quot;},
+        ),
+        html.Br(),
+        html.Div(id=&quot;admin-panel&quot;, style=HIDDEN, children=[
+            html.H4(&quot;Admin panel&quot;),
+            html.P(&quot;Pick a row to edit or delete it, or fill in the boxes and press Add.&quot;),
+            html.Div([form_box(f) for f in FORM_FIELDS],
+                     style={&quot;display&quot;: &quot;flex&quot;, &quot;flexWrap&quot;: &quot;wrap&quot;, &quot;gap&quot;: &quot;12px&quot;}),
+            html.Div([
+                html.Button(&quot;Add&quot;, id=&quot;add-button&quot;, n_clicks=0),
+                html.Button(&quot;Update selected&quot;, id=&quot;update-button&quot;, n_clicks=0),
+                html.Button(&quot;Delete selected&quot;, id=&quot;delete-button&quot;, n_clicks=0),
+            ], style={&quot;marginTop&quot;: &quot;12px&quot;, &quot;display&quot;: &quot;flex&quot;, &quot;gap&quot;: &quot;8px&quot;}),
+        ]),
+        html.Div(id=&quot;admin-message&quot;, style={&quot;marginTop&quot;: &quot;8px&quot;, &quot;fontWeight&quot;: &quot;bold&quot;}),
+        html.Hr(),
+        # chart and map side by side
+        html.Div(style={&quot;display&quot;: &quot;flex&quot;}, children=[
+            html.Div(id=&quot;graph-id&quot;),
+            html.Div(id=&quot;map-id&quot;),
+        ]),
+    ])
+
+
+def make_app(db):
+    app = Dash(__name__, title=TITLE)
+    app.layout = make_layout
+
+    # table: reload when the filter changes or after an add/update/delete
+    @app.callback(Output(&quot;datatable-id&quot;, &quot;data&quot;),
+                  Input(&quot;filter-type&quot;, &quot;value&quot;), Input(&quot;data-version&quot;, &quot;data&quot;))
+    def update_table(filter_type, _version):
+        return db.read(RESCUE_QUERIES.get(filter_type, {}))
+
+    # pie chart of the top 10 breeds in the rows showing
+    @app.callback(Output(&quot;graph-id&quot;, &quot;children&quot;),
+                  Input(&quot;datatable-id&quot;, &quot;derived_virtual_data&quot;))
+    def update_graph(view_data):
+        if not view_data:
+            return html.P(&quot;No data to chart.&quot;)
+        df = pd.DataFrame(view_data)
+        if &quot;breed&quot; not in df.columns:
+            return html.P(&quot;No data to chart.&quot;)
+        counts = df[&quot;breed&quot;].value_counts().nlargest(10)
+        return dcc.Graph(figure=px.pie(values=counts.values, names=counts.index,
+                                       title=&quot;Top 10 Breeds Distribution&quot;))
+
+    # map of the selected animal (columns are read by name now, not by number)
+    @app.callback(Output(&quot;map-id&quot;, &quot;children&quot;),
+                  Input(&quot;datatable-id&quot;, &quot;derived_virtual_data&quot;),
+                  Input(&quot;datatable-id&quot;, &quot;derived_virtual_selected_rows&quot;))
+    def update_map(view_data, selected_rows):
+        row = selected_row(view_data, selected_rows)
+        try:
+            lat = float(row[&quot;location_lat&quot;])
+            lon = float(row[&quot;location_long&quot;])
+        except (TypeError, KeyError, ValueError):
+            return html.P(&quot;Select an animal with a location to see it on the map.&quot;)
+        return dl.Map(style={&quot;width&quot;: &quot;1000px&quot;, &quot;height&quot;: &quot;500px&quot;}, center=[lat, lon], zoom=10, children=[
+            dl.TileLayer(),
+            dl.Marker(position=[lat, lon], children=[
+                dl.Tooltip(str(row.get(&quot;breed&quot;, &quot;&quot;))),
+                dl.Popup([html.H4(&quot;Animal Name&quot;), html.P(str(row.get(&quot;name&quot;) or &quot;Unnamed&quot;))]),
+            ]),
+        ])
+
+    # picking a row copies its values into the admin form
+    @app.callback(*[Output(&quot;form-&quot; + f, &quot;value&quot;) for f in FORM_FIELDS],
+                  Input(&quot;datatable-id&quot;, &quot;derived_virtual_selected_rows&quot;),
+                  State(&quot;datatable-id&quot;, &quot;derived_virtual_data&quot;))
+    def fill_form(selected_rows, view_data):
+        row = selected_row(view_data, selected_rows) or {}
+        return [(&quot;&quot; if row.get(f) is None else str(row.get(f))) for f in FORM_FIELDS]
+
+    @app.callback(Output(&quot;auth-token&quot;, &quot;data&quot;), Output(&quot;login-message&quot;, &quot;children&quot;),
+                  Output(&quot;admin-password&quot;, &quot;value&quot;),
+                  Input(&quot;login-button&quot;, &quot;n_clicks&quot;), Input(&quot;logout-button&quot;, &quot;n_clicks&quot;),
+                  State(&quot;admin-password&quot;, &quot;value&quot;), State(&quot;auth-token&quot;, &quot;data&quot;),
+                  prevent_initial_call=True)
+    def login_or_logout(_login, _logout, password, token):
+        if ctx.triggered_id == &quot;logout-button&quot;:
+            return None, &quot;&quot;, &quot;&quot;
+        new_token = auth.login(password)
+        if new_token:
+            return new_token, &quot;&quot;, &quot;&quot;
+        return token, &quot;Invalid password&quot;, &quot;&quot;
+
+    # show the admin panel only while the token is a valid admin token
+    @app.callback(Output(&quot;admin-panel&quot;, &quot;style&quot;), Output(&quot;login-panel&quot;, &quot;style&quot;),
+                  Output(&quot;logout-button&quot;, &quot;style&quot;), Output(&quot;role-label&quot;, &quot;children&quot;),
+                  Input(&quot;auth-token&quot;, &quot;data&quot;))
+    def show_role(token):
+        if auth.is_admin(token):
+            return SHOWN, HIDDEN, INLINE, &quot;Role: admin&quot;
+        return HIDDEN, INLINE, HIDDEN, &quot;Role: viewer (read-only)&quot;
+
+    # Delete button only opens the &quot;are you sure?&quot; box
+    @app.callback(Output(&quot;confirm-delete&quot;, &quot;displayed&quot;), Output(&quot;confirm-delete&quot;, &quot;message&quot;),
+                  Output(&quot;admin-message&quot;, &quot;children&quot;, allow_duplicate=True),
+                  Input(&quot;delete-button&quot;, &quot;n_clicks&quot;),
+                  State(&quot;auth-token&quot;, &quot;data&quot;), State(&quot;datatable-id&quot;, &quot;derived_virtual_data&quot;),
+                  State(&quot;datatable-id&quot;, &quot;derived_virtual_selected_rows&quot;),
+                  prevent_initial_call=True)
+    def ask_to_delete(_clicks, token, view_data, selected_rows):
+        if not auth.is_admin(token):
+            return False, &quot;&quot;, &quot;Please log in as admin first.&quot;
+        row = selected_row(view_data, selected_rows)
+        if row is None or row.get(&quot;rec_num&quot;) is None:
+            return False, &quot;&quot;, &quot;Pick an animal in the table first.&quot;
+        return True, f&quot;Delete {row.get(&#x27;animal_id&#x27;, &#x27;this animal&#x27;)}? This can&#x27;t be undone.&quot;, &quot;&quot;
+
+    # add / update / confirmed delete all end up here
+    @app.callback(Output(&quot;admin-message&quot;, &quot;children&quot;), Output(&quot;data-version&quot;, &quot;data&quot;),
+                  Input(&quot;add-button&quot;, &quot;n_clicks&quot;), Input(&quot;update-button&quot;, &quot;n_clicks&quot;),
+                  Input(&quot;confirm-delete&quot;, &quot;submit_n_clicks&quot;),
+                  State(&quot;auth-token&quot;, &quot;data&quot;),
+                  *[State(&quot;form-&quot; + f, &quot;value&quot;) for f in FORM_FIELDS],
+                  State(&quot;datatable-id&quot;, &quot;derived_virtual_data&quot;),
+                  State(&quot;datatable-id&quot;, &quot;derived_virtual_selected_rows&quot;),
+                  State(&quot;data-version&quot;, &quot;data&quot;),
+                  prevent_initial_call=True)
+    def admin_action(_add, _update, _confirm, token, *rest):
+        values = rest[:len(FORM_FIELDS)]
+        view_data, selected_rows, version = rest[len(FORM_FIELDS):]
+        form = {f: (&quot;&quot; if v is None else v) for f, v in zip(FORM_FIELDS, values)}
+        button = ctx.triggered_id
+
+        # check admin access before allowing database changes.
+        if not auth.is_admin(token):
+            return &quot;Please log in as admin first.&quot;, no_update
+
+        row = selected_row(view_data, selected_rows)
+        rec_num = None if row is None else row.get(&quot;rec_num&quot;)
+        if button in (&quot;update-button&quot;, &quot;confirm-delete&quot;):
+            if rec_num is None:
+                return &quot;Pick an animal in the table first.&quot;, no_update
+            rec_num = int(rec_num)
+
+        try:
+            if button == &quot;add-button&quot;:
+                if db.create(form) is None:
+                    return &quot;Could not save the animal. Nothing was changed.&quot;, no_update
+                message = &quot;Animal added.&quot;
+            elif button == &quot;update-button&quot;:
+                update_values = {
+                    field: value for field, value in form.items()
+                    if value not in (&quot;&quot;, None)
+                }
+                if not update_values:
+                    return &quot;Enter at least one field to update.&quot;, no_update
+                if db.update({&quot;rec_num&quot;: rec_num}, update_values) == 0:
+                    return &quot;No changes were made.&quot;, no_update
+                message = &quot;Animal updated.&quot;
+            elif button == &quot;confirm-delete&quot;:
+                if db.delete({&quot;rec_num&quot;: rec_num}) == 0:
+                    return &quot;Nothing was deleted.&quot;, no_update
+                message = &quot;Animal deleted.&quot;
+            else:
+                return no_update, no_update
+        except ValidationError as err:
+            return f&quot;Not saved: {err}.&quot;, no_update
+        return message, (version or 0) + 1
+
+    return app
+
+
+if __name__ == &quot;__main__&quot;:
+    app = make_app(AnimalShelter())
+    app.run(debug=False)
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

@@ -1,0 +1,4 @@
+*.db
+backups/
+bin/
+out/

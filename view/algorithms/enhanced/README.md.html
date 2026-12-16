@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>README.md | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../index.html">Home</a><a href="../../../software.html">Software Design</a><a href="../../../algorithms.html" aria-current="page">Algorithms</a><a href="../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../algorithms.html">Algorithms and Data Structures</a> &rsaquo; <a href="../../../code-algorithms-enhanced.html">Enhanced code</a> &rsaquo; README.md</p>
+<h1>README.md</h1>
+<p><a class="btn" href="../../../code/algorithms/enhanced/README.md" download>Download file</a></p>
+<pre class="code" tabindex="0"><code># CS 360 Inventory Manager (Enhancement Two)
+
+Android inventory app using Java and SQLite.
+
+## What it does
+
+The app lets users manage inventory, search items by name, and view items with low stock.
+
+## What changed
+
+- Added a search bar to find items by name.
+- Added a low-stock view that sorts items by quantity.
+- Prevents duplicate item names.
+- Improved how the app loads and displays inventory by keeping data in memory instead of reloading the entire table each time.
+- Added alerts when an item&#x27;s quantity drops into low stock.
+
+## Files
+
+- `InventoryItem.java` - Stores item information.
+- `Trie.java` - Handles name searches.
+- `InventoryIndex.java` - Keeps inventory organized in memory.
+- `InventoryDbHelper.java` - Handles database operations.
+- `DataGridActivity.java` - Handles the inventory screen.
+- Added unit tests for the index and search functionality.
+
+Login security has not been changed in this enhancement.</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ContactServiceTest.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../index.html">Home</a><a href="../../../../../software.html">Software Design</a><a href="../../../../../algorithms.html">Algorithms</a><a href="../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../code-databases-enhanced.html">Enhanced code</a> &rsaquo; test/contact/ContactServiceTest.java</p>
+<h1>ContactServiceTest.java</h1>
+<p><a class="btn" href="../../../../../code/databases/enhanced/test/contact/ContactServiceTest.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package contact;
+
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import database.TestSetup;
+
+public class ContactServiceTest {
+
+	TestSetup t;
+	ContactService service;
+
+	@BeforeEach
+	void setUp() {
+		t = new TestSetup();
+		service = new ContactService(t.db, t.crypto, t.admin);
+	}
+
+	@AfterEach
+	void tearDown() {
+		t.close();
+	}
+
+	private Contact sample() {
+		return new Contact(&quot;1&quot;, &quot;Joe&quot;, &quot;Bob&quot;, &quot;7898675309&quot;, &quot;369 Test Street&quot;);
+	}
+
+	@Test
+	void testAddAndGet() {
+		service.addContact(sample());
+		Contact c = service.getContact(&quot;1&quot;);
+		assertEquals(&quot;Joe&quot;, c.getFirstName());
+		assertEquals(&quot;Bob&quot;, c.getLastName());
+		assertEquals(&quot;7898675309&quot;, c.getPhoneNumber());
+		assertEquals(&quot;369 Test Street&quot;, c.getAddress());
+	}
+
+	@Test
+	void testDuplicateId() {
+		service.addContact(sample());
+		assertThrows(IllegalArgumentException.class, () -&gt; service.addContact(sample()));
+	}
+
+	@Test
+	void testGetMissingReturnsNull() {
+		assertNull(service.getContact(&quot;nope&quot;));
+	}
+
+	@Test
+	void testDelete() {
+		service.addContact(sample());
+		service.deleteContact(&quot;1&quot;);
+		assertNull(service.getContact(&quot;1&quot;));
+	}
+
+	@Test
+	void testDeleteMissing() {
+		assertThrows(IllegalArgumentException.class, () -&gt; service.deleteContact(&quot;nope&quot;));
+	}
+
+	@Test
+	void testUpdates() {
+		service.addContact(sample());
+		service.updateFirstName(&quot;1&quot;, &quot;Sam&quot;);
+		service.updateLastName(&quot;1&quot;, &quot;Lee&quot;);
+		service.updatePhoneNumber(&quot;1&quot;, &quot;1112223333&quot;);
+		service.updateAddress(&quot;1&quot;, &quot;5 Elm St&quot;);
+		Contact c = service.getContact(&quot;1&quot;);
+		assertEquals(&quot;Sam&quot;, c.getFirstName());
+		assertEquals(&quot;Lee&quot;, c.getLastName());
+		assertEquals(&quot;1112223333&quot;, c.getPhoneNumber());
+		assertEquals(&quot;5 Elm St&quot;, c.getAddress());
+	}
+
+	@Test
+	void testUpdateMissing() {
+		assertThrows(IllegalArgumentException.class, () -&gt; service.updateFirstName(&quot;nope&quot;, &quot;Sam&quot;));
+		assertThrows(IllegalArgumentException.class, () -&gt; service.updateLastName(&quot;nope&quot;, &quot;Sam&quot;));
+		assertThrows(IllegalArgumentException.class, () -&gt; service.updatePhoneNumber(&quot;nope&quot;, &quot;1112223333&quot;));
+		assertThrows(IllegalArgumentException.class, () -&gt; service.updateAddress(&quot;nope&quot;, &quot;5 Elm St&quot;));
+	}
+
+	@Test
+	void testInvalidUpdateKeepsOldValue() {
+		service.addContact(sample());
+		assertThrows(IllegalArgumentException.class, () -&gt; service.updatePhoneNumber(&quot;1&quot;, &quot;abc&quot;));
+		assertEquals(&quot;7898675309&quot;, service.getContact(&quot;1&quot;).getPhoneNumber());
+	}
+
+	@Test
+	void testSurvivesNewServiceObject() {
+		service.addContact(sample());
+		ContactService other = new ContactService(t.db, t.crypto, t.viewer);
+		assertEquals(&quot;Joe&quot;, other.getContact(&quot;1&quot;).getFirstName());
+	}
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

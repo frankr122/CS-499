@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ContactTest.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../index.html">Home</a><a href="../../../../../software.html">Software Design</a><a href="../../../../../algorithms.html">Algorithms</a><a href="../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../code-databases-enhanced.html">Enhanced code</a> &rsaquo; test/contact/ContactTest.java</p>
+<h1>ContactTest.java</h1>
+<p><a class="btn" href="../../../../../code/databases/enhanced/test/contact/ContactTest.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package contact;
+
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+
+public class ContactTest {
+
+	@Test
+	void testCreateContact() {
+		Contact contact = new Contact(&quot;1&quot;, &quot;Joe&quot;, &quot;Bob&quot;, &quot;7898675309&quot;, &quot;369 Test Street&quot;);
+		assertEquals(&quot;1&quot;, contact.getContactID());
+		assertEquals(&quot;Joe&quot;, contact.getFirstName());
+		assertEquals(&quot;Bob&quot;, contact.getLastName());
+		assertEquals(&quot;7898675309&quot;, contact.getPhoneNumber());
+		assertEquals(&quot;369 Test Street&quot;, contact.getAddress());
+	}
+
+	@Test
+	void testNullFirstName() {
+		assertThrows(IllegalArgumentException.class, () -&gt; new Contact(&quot;1&quot;, null, &quot;Bob&quot;, &quot;7898675309&quot;, &quot;369 Test Street&quot;));
+	}
+
+	@Test
+	void testNullLastName() {
+		assertThrows(IllegalArgumentException.class, () -&gt; new Contact(&quot;1&quot;, &quot;Joe&quot;, null, &quot;7898675309&quot;, &quot;369 Test Street&quot;));
+	}
+
+	@Test
+	void testLongContactID() {
+		assertThrows(IllegalArgumentException.class, () -&gt; new Contact(&quot;12345678910&quot;, &quot;Joe&quot;, &quot;Bob&quot;, &quot;7898675309&quot;, &quot;369 Test Street&quot;));
+	}
+
+	@Test
+	void testPhoneNumInvalid() {
+		assertThrows(IllegalArgumentException.class, () -&gt; new Contact(&quot;1&quot;, &quot;Joe&quot;, &quot;Bob&quot;, &quot;7898675a&quot;, &quot;369 Test Street&quot;));
+	}
+
+	@Test
+	void testAddressIncorrect() {
+		assertThrows(IllegalArgumentException.class, () -&gt; new Contact(&quot;1&quot;, &quot;Joe&quot;, &quot;Bob&quot;, &quot;7898675309&quot;, &quot;x&quot;.repeat(31)));
+	}
+
+	@Test
+	void testSetters() {
+		Contact c = new Contact(&quot;1&quot;, &quot;Joe&quot;, &quot;Bob&quot;, &quot;7898675309&quot;, &quot;369 Test Street&quot;);
+		c.setFirstName(&quot;Sam&quot;);
+		c.setLastName(&quot;Lee&quot;);
+		c.setPhoneNumber(&quot;1112223333&quot;);
+		c.setAddress(&quot;5 Elm St&quot;);
+		assertEquals(&quot;Sam&quot;, c.getFirstName());
+		assertEquals(&quot;Lee&quot;, c.getLastName());
+		assertEquals(&quot;1112223333&quot;, c.getPhoneNumber());
+		assertEquals(&quot;5 Elm St&quot;, c.getAddress());
+	}
+
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

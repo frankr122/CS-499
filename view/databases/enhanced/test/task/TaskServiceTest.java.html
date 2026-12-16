@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskServiceTest.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../index.html">Home</a><a href="../../../../../software.html">Software Design</a><a href="../../../../../algorithms.html">Algorithms</a><a href="../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../code-databases-enhanced.html">Enhanced code</a> &rsaquo; test/task/TaskServiceTest.java</p>
+<h1>TaskServiceTest.java</h1>
+<p><a class="btn" href="../../../../../code/databases/enhanced/test/task/TaskServiceTest.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package task;
+
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import database.TestSetup;
+
+public class TaskServiceTest {
+
+	TestSetup t;
+	TaskService service;
+
+	@BeforeEach
+	void setUp() {
+		t = new TestSetup();
+		service = new TaskService(t.db, t.crypto, t.admin);
+	}
+
+	@AfterEach
+	void tearDown() {
+		t.close();
+	}
+
+	@Test
+	void testAddAndGet() {
+		service.addTask(new Task(&quot;1&quot;, &quot;Name&quot;, &quot;Description&quot;));
+		Task task = service.getTask(&quot;1&quot;);
+		assertEquals(&quot;Name&quot;, task.getName());
+		assertEquals(&quot;Description&quot;, task.getDescription());
+	}
+
+	@Test
+	void testDuplicateId() {
+		service.addTask(new Task(&quot;1&quot;, &quot;Name&quot;, &quot;Description&quot;));
+		assertThrows(IllegalArgumentException.class, () -&gt; service.addTask(new Task(&quot;1&quot;, &quot;Other&quot;, &quot;Other&quot;)));
+	}
+
+	@Test
+	void testDelete() {
+		service.addTask(new Task(&quot;1&quot;, &quot;Name&quot;, &quot;Description&quot;));
+		service.deleteTask(&quot;1&quot;);
+		assertNull(service.getTask(&quot;1&quot;));
+	}
+
+	@Test
+	void testDeleteMissingDoesNothing() {
+		assertDoesNotThrow(() -&gt; service.deleteTask(&quot;nope&quot;));
+	}
+
+	@Test
+	void testUpdates() {
+		service.addTask(new Task(&quot;1&quot;, &quot;Name&quot;, &quot;Description&quot;));
+		service.updateTaskName(&quot;1&quot;, &quot;New name&quot;);
+		service.updateTaskDescription(&quot;1&quot;, &quot;New description&quot;);
+		Task task = service.getTask(&quot;1&quot;);
+		assertEquals(&quot;New name&quot;, task.getName());
+		assertEquals(&quot;New description&quot;, task.getDescription());
+	}
+
+	@Test
+	void testUpdateMissingDoesNothing() {
+		assertDoesNotThrow(() -&gt; service.updateTaskName(&quot;nope&quot;, &quot;x&quot;));
+		assertDoesNotThrow(() -&gt; service.updateTaskDescription(&quot;nope&quot;, &quot;x&quot;));
+		assertNull(service.getTask(&quot;nope&quot;));
+	}
+
+	@Test
+	void testInvalidUpdateKeepsOldValue() {
+		service.addTask(new Task(&quot;1&quot;, &quot;Name&quot;, &quot;Description&quot;));
+		assertThrows(IllegalArgumentException.class, () -&gt; service.updateTaskName(&quot;1&quot;, &quot;n&quot;.repeat(21)));
+		assertEquals(&quot;Name&quot;, service.getTask(&quot;1&quot;).getName());
+	}
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

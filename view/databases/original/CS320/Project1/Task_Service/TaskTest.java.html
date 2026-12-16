@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskTest.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../../index.html">Home</a><a href="../../../../../../software.html">Software Design</a><a href="../../../../../../algorithms.html">Algorithms</a><a href="../../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../../code-databases-original.html">Original code</a> &rsaquo; CS320/Project1/Task Service/TaskTest.java</p>
+<h1>TaskTest.java</h1>
+<p><a class="btn" href="../../../../../../code/databases/original/CS320/Project1/Task_Service/TaskTest.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package task;
+
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+
+public class TaskTest {
+	//test task creation
+	@Test
+	public void testSuccessfulTaskCreation() {
+		Task task = new task(&quot;98765&quot;, &quot;TestTask&quot;, &quot;TestTaskDescription&quot;);
+		assertEquals(&quot;98765&quot;, task.getID());
+		assertEquals(&quot;TestTask&quot;, task.getName());
+		assertEquals(&quot;TestTaskDescription&quot;, task.getDescription());
+	}
+	//test id length
+	@Test
+	public void idTooLong() {
+		assertThrows(IllegalArgumentException.class() -&gt; {
+			new Task(&quot;12345678910&quot;, &quot;name&quot;,&quot;description&quot; );
+		});	
+	}
+	//test name length
+	@Test
+	public void nameTooLong() {
+		assertThrows(IllegalArgumentException.class() -&gt; {
+			new Task(&quot;123&quot;, &quot;namenamenamenamenamenamename&quot;,&quot;description&quot; );
+		});	
+	}
+	@Test
+	public void descriptionTooLong() {
+		assertThrows(IllegalArgumentException.class() -&gt; {
+			new Task(&quot;123&quot;, &quot;name&quot;,&quot;descriptiondescriptiondescriptiondescriptiondescriptiondescriptiondescriptiondescriptiondescription&quot; );
+		});	
+	}
+	//test setting name
+	@Test
+	public void testSetName() {
+		Task task = new Task(&quot;6454&quot;, &quot;TestName&quot;, &quot;TestDescription&quot;);
+		task.setName(&quot;NewName&quot;);
+		assertEquals(&quot;NewName&quot;, task.getName());
+	}
+	//test setting description
+	@Test
+	public void testSetDescription() {
+		Task task = new Task(&quot;6454&quot;, &quot;TestName&quot;, &quot;TestDescription&quot;);
+		task.setName(&quot;NewDescription&quot;);
+		assertEquals(&quot;NewDescription&quot;, task.getDescription());
+	}
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

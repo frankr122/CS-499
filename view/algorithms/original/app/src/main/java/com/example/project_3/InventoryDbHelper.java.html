@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InventoryDbHelper.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../../../../../../index.html">Home</a><a href="../../../../../../../../../../software.html">Software Design</a><a href="../../../../../../../../../../algorithms.html" aria-current="page">Algorithms</a><a href="../../../../../../../../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../../../../../../algorithms.html">Algorithms and Data Structures</a> &rsaquo; <a href="../../../../../../../../../../code-algorithms-original.html">Original code</a> &rsaquo; app/src/main/java/com/example/project_3/InventoryDbHelper.java</p>
+<h1>InventoryDbHelper.java</h1>
+<p><a class="btn" href="../../../../../../../../../../code/algorithms/original/app/src/main/java/com/example/project_3/InventoryDbHelper.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package com.example.project_3;
+
+import android.content.Context;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+
+/**
+ * InventoryDbHelper — SQLiteOpenHelper for the Inventory Manager app.
+ *
+ * Manages two tables:
+ *  1. &quot;users&quot;     — stores login credentials (username, password).
+ *  2. &quot;inventory&quot; — stores inventory items (name, quantity).
+ *
+ * Both tables are created once on first launch and persist across
+ * app sessions. Upgrading the database version drops and recreates
+ * all tables (dev policy; a production app would use ALTER TABLE
+ * migrations instead).
+ */
+public class InventoryDbHelper extends SQLiteOpenHelper {
+
+    // Database metadata
+    private static final String DATABASE_NAME    = &quot;inventory_manager.db&quot;;
+    private static final int    DATABASE_VERSION = 1;
+
+    // Table: users
+    public static final String TABLE_USERS          = &quot;users&quot;;
+    public static final String COL_USER_ID          = &quot;user_id&quot;;
+    public static final String COL_USERNAME         = &quot;username&quot;;
+    public static final String COL_USER_PASSWORD    = &quot;password&quot;;
+
+    private static final String SQL_CREATE_USERS =
+            &quot;CREATE TABLE &quot; + TABLE_USERS + &quot; (&quot; +
+                    COL_USER_ID       + &quot; INTEGER PRIMARY KEY AUTOINCREMENT, &quot; +
+                    COL_USERNAME      + &quot; TEXT    NOT NULL UNIQUE, &quot; +
+                    COL_USER_PASSWORD + &quot; TEXT    NOT NULL&quot; +
+                    &quot;);&quot;;
+
+    // Table: inventory
+    public static final String TABLE_INVENTORY = &quot;inventory&quot;;
+    public static final String COL_ITEM_ID     = &quot;item_id&quot;;
+    public static final String COL_ITEM_NAME   = &quot;item_name&quot;;
+    public static final String COL_ITEM_QTY    = &quot;quantity&quot;;
+
+    private static final String SQL_CREATE_INVENTORY =
+            &quot;CREATE TABLE &quot; + TABLE_INVENTORY + &quot; (&quot; +
+                    COL_ITEM_ID   + &quot; INTEGER PRIMARY KEY AUTOINCREMENT, &quot; +
+                    COL_ITEM_NAME + &quot; TEXT    NOT NULL, &quot; +
+                    COL_ITEM_QTY  + &quot; INTEGER NOT NULL DEFAULT 0&quot; +
+                    &quot;);&quot;;
+
+    public InventoryDbHelper(Context context) {
+        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        db.execSQL(SQL_CREATE_USERS);
+        db.execSQL(SQL_CREATE_INVENTORY);
+    }
+
+    /**
+     * Called when DATABASE_VERSION is bumped. Drops and recreates tables.
+     * Note: this erases all data — suitable for development only.
+     */
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        db.execSQL(&quot;DROP TABLE IF EXISTS &quot; + TABLE_USERS);
+        db.execSQL(&quot;DROP TABLE IF EXISTS &quot; + TABLE_INVENTORY);
+        onCreate(db);
+    }
+}</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

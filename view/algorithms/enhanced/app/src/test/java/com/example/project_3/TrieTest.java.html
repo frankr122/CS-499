@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrieTest.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../../../../../../index.html">Home</a><a href="../../../../../../../../../../software.html">Software Design</a><a href="../../../../../../../../../../algorithms.html" aria-current="page">Algorithms</a><a href="../../../../../../../../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../../../../../../algorithms.html">Algorithms and Data Structures</a> &rsaquo; <a href="../../../../../../../../../../code-algorithms-enhanced.html">Enhanced code</a> &rsaquo; app/src/test/java/com/example/project_3/TrieTest.java</p>
+<h1>TrieTest.java</h1>
+<p><a class="btn" href="../../../../../../../../../../code/algorithms/enhanced/app/src/test/java/com/example/project_3/TrieTest.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package com.example.project_3;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import java.util.Arrays;
+import java.util.Collections;
+
+import org.junit.Before;
+import org.junit.Test;
+
+/** Unit tests for the hand-written Trie. Runs on the JVM, no emulator needed. */
+public class TrieTest {
+
+    private Trie trie;
+
+    @Before
+    public void setUp() {
+        trie = new Trie();
+    }
+
+    @Test
+    public void insertAndContains() {
+        assertTrue(trie.insert(&quot;apple&quot;));
+        assertTrue(trie.contains(&quot;apple&quot;));
+        assertFalse(&quot;a prefix is not a word&quot;, trie.contains(&quot;app&quot;));
+        assertFalse(trie.contains(&quot;apples&quot;));
+        assertEquals(1, trie.size());
+    }
+
+    @Test
+    public void insertRejectsDuplicatesAndEmpty() {
+        assertTrue(trie.insert(&quot;pear&quot;));
+        assertFalse(trie.insert(&quot;pear&quot;));
+        assertFalse(trie.insert(&quot;&quot;));
+        assertFalse(trie.insert(null));
+        assertEquals(1, trie.size());
+    }
+
+    @Test
+    public void withPrefixIsAlphabeticalRegardlessOfInsertOrder() {
+        for (String w : new String[]{&quot;banana&quot;, &quot;apple&quot;, &quot;app&quot;, &quot;apricot&quot;, &quot;band&quot;}) trie.insert(w);
+        assertEquals(Arrays.asList(&quot;app&quot;, &quot;apple&quot;, &quot;apricot&quot;), trie.withPrefix(&quot;ap&quot;));
+        assertEquals(Arrays.asList(&quot;banana&quot;, &quot;band&quot;), trie.withPrefix(&quot;ban&quot;));
+        assertEquals(Arrays.asList(&quot;app&quot;, &quot;apple&quot;, &quot;apricot&quot;, &quot;banana&quot;, &quot;band&quot;), trie.withPrefix(&quot;&quot;));
+    }
+
+    @Test
+    public void withPrefixNoMatchReturnsEmpty() {
+        trie.insert(&quot;apple&quot;);
+        assertEquals(Collections.emptyList(), trie.withPrefix(&quot;z&quot;));
+        assertEquals(Collections.emptyList(), trie.withPrefix(&quot;applesauce&quot;));
+    }
+
+    @Test
+    public void removeKeepsWordsThatShareThePath() {
+        trie.insert(&quot;app&quot;);
+        trie.insert(&quot;apple&quot;);
+        assertTrue(trie.remove(&quot;app&quot;));
+        assertFalse(trie.contains(&quot;app&quot;));
+        assertTrue(&quot;apple must survive removal of its prefix word&quot;, trie.contains(&quot;apple&quot;));
+        assertEquals(Collections.singletonList(&quot;apple&quot;), trie.withPrefix(&quot;app&quot;));
+    }
+
+    @Test
+    public void removePrunesDeadBranches() {
+        trie.insert(&quot;apple&quot;);
+        trie.insert(&quot;apricot&quot;);
+        trie.remove(&quot;apricot&quot;);
+        assertEquals(&quot;the &#x27;ricot&#x27; branch should be gone&quot;, Collections.emptyList(), trie.withPrefix(&quot;apr&quot;));
+        assertEquals(Collections.singletonList(&quot;apple&quot;), trie.withPrefix(&quot;ap&quot;));
+    }
+
+    @Test
+    public void removeMissingWordIsHarmless() {
+        trie.insert(&quot;apple&quot;);
+        assertFalse(trie.remove(&quot;app&quot;));
+        assertFalse(trie.remove(&quot;zebra&quot;));
+        assertFalse(trie.remove(&quot;&quot;));
+        assertEquals(1, trie.size());
+    }
+
+    @Test
+    public void clearEmptiesEverything() {
+        trie.insert(&quot;a&quot;);
+        trie.insert(&quot;b&quot;);
+        trie.clear();
+        assertEquals(0, trie.size());
+        assertEquals(Collections.emptyList(), trie.withPrefix(&quot;&quot;));
+    }
+
+    @Test
+    public void countWithPrefixTracksInsertsAndRemovals() {
+        for (String w : new String[]{&quot;app&quot;, &quot;apple&quot;, &quot;apricot&quot;, &quot;banana&quot;}) trie.insert(w);
+        assertEquals(4, trie.countWithPrefix(&quot;&quot;));
+        assertEquals(3, trie.countWithPrefix(&quot;ap&quot;));
+        assertEquals(1, trie.countWithPrefix(&quot;apr&quot;));
+        assertEquals(0, trie.countWithPrefix(&quot;z&quot;));
+
+        trie.insert(&quot;apple&quot;);               // duplicate must not inflate counts
+        assertEquals(3, trie.countWithPrefix(&quot;ap&quot;));
+
+        trie.remove(&quot;apple&quot;);
+        assertEquals(2, trie.countWithPrefix(&quot;ap&quot;));
+        assertEquals(3, trie.countWithPrefix(&quot;&quot;));
+        trie.remove(&quot;app&quot;);
+        trie.remove(&quot;apricot&quot;);
+        assertEquals(0, trie.countWithPrefix(&quot;ap&quot;));
+        assertEquals(1, trie.countWithPrefix(&quot;&quot;));
+    }
+
+    @Test
+    public void countMatchesWhatWithPrefixReturns() {
+        for (String w : new String[]{&quot;a&quot;, &quot;ab&quot;, &quot;abc&quot;, &quot;abd&quot;, &quot;b&quot;}) trie.insert(w);
+        for (String p : new String[]{&quot;&quot;, &quot;a&quot;, &quot;ab&quot;, &quot;abc&quot;, &quot;abcd&quot;, &quot;b&quot;, &quot;c&quot;}) {
+            assertEquals(&quot;prefix &#x27;&quot; + p + &quot;&#x27;&quot;, trie.withPrefix(p).size(), trie.countWithPrefix(p));
+        }
+    }
+
+    @Test
+    public void limitReturnsTheFirstPageOfTheAlphabeticalAnswer() {
+        for (String w : new String[]{&quot;delta&quot;, &quot;alpha&quot;, &quot;charlie&quot;, &quot;bravo&quot;, &quot;echo&quot;}) trie.insert(w);
+        assertEquals(Arrays.asList(&quot;alpha&quot;, &quot;bravo&quot;), trie.withPrefix(&quot;&quot;, 2));
+        assertEquals(trie.withPrefix(&quot;&quot;), trie.withPrefix(&quot;&quot;, 0));
+        assertEquals(trie.withPrefix(&quot;&quot;), trie.withPrefix(&quot;&quot;, 99));
+    }
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

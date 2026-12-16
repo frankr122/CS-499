@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AppointmentServiceTest.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../../../index.html">Home</a><a href="../../../../../../../software.html">Software Design</a><a href="../../../../../../../algorithms.html">Algorithms</a><a href="../../../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../../../code-databases-original.html">Original code</a> &rsaquo; CS320/Project1/Appointment Service/Appointment/AppointmentServiceTest.java</p>
+<h1>AppointmentServiceTest.java</h1>
+<p><a class="btn" href="../../../../../../../code/databases/original/CS320/Project1/Appointment_Service/Appointment/AppointmentServiceTest.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package appointment;
+
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import java.util.Date;
+
+public class AppointmentServiceTest {
+
+	//Tests adding a new appointment
+    @Test
+    public void testAddAppointment() {
+        AppointmentService service = new AppointmentService();
+        Date futureDate = new Date(System.currentTimeMillis() + 100000);
+        Appointment appointment = new Appointment(&quot;1&quot;, futureDate, &quot;Meeting&quot;);
+
+        service.addAppointment(appointment);
+        assertNotNull(service.getAppointment(&quot;1&quot;));
+    }
+
+    //Tests deleting an appointment
+    @Test
+    public void testDeleteAppointment() {
+        AppointmentService service = new AppointmentService();
+        Date futureDate = new Date(System.currentTimeMillis() + 100000);
+        Appointment appointment = new Appointment(&quot;1&quot;, futureDate, &quot;Meeting&quot;);
+
+        service.addAppointment(appointment);
+        service.deleteAppointment(&quot;1&quot;);
+
+        assertNull(service.getAppointment(&quot;1&quot;));
+    }
+
+    //Tests for a duplicate appointment id, throws exception if found
+    @Test
+    public void testDuplicateAppointmentId() {
+        AppointmentService service = new AppointmentService();
+        Date futureDate = new Date(System.currentTimeMillis() + 100000);
+
+        Appointment appointment1 = new Appointment(&quot;1&quot;, futureDate, &quot;Meeting&quot;);
+        Appointment appointment2 = new Appointment(&quot;1&quot;, futureDate, &quot;Another meeting&quot;);
+
+        service.addAppointment(appointment1);
+
+        assertThrows(IllegalArgumentException.class, () -&gt; {
+            service.addAppointment(appointment2);
+        });
+    }
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

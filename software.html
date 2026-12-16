@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enhancement One: Software Design and Engineering | Rebekah Frank</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="index.html">Home</a><a href="software.html" aria-current="page">Software Design</a><a href="algorithms.html">Algorithms</a><a href="databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<h1>Enhancement One: Software Design and Engineering</h1>
+<p class="lead">Grazioso Salvare Rescue Dashboard (CS 340)</p>
+<p>A rescue dashboard that began as a Jupyter notebook and became a secured standalone Dash app.</p>
+<div class="cards two">
+  <a class="card" href="code-software-original.html"><strong>Original code</strong><span>The project before my changes</span></a>
+  <a class="card" href="code-software-enhanced.html"><strong>Enhanced code</strong><span>The project after my changes</span></a>
+</div>
+<section class="narr">
+<h2 class="sec">Narrative</h2>
+<p>This artifact was originally created in CS 340 (2026 C-2 Mar – Apr) and is a rescue dashboard. It reads records of animals in a shelter from MongoDB and displays them in a table, pie chart and map on a webpage. It allows you to filter the records by rescue type. It was started as a Jupyter notebook.</p>
+<p>I chose this project as it had almost no security. The database password was hardcoded in, the update and delete methods accepted any input with no restrictions, and an empty query having the power to change every record.</p>
+<p>My primary goal was to make it a safer and cleaner app. I started by converting the notebook into a normal dash app. Then I moved the passwords into environment variables and made it so every input had to be validated. Since it ran on a live page, I also added an admin login that expires after an hour for added security. The last of my changes was to fix the map and chart so that they did not crash on empty data. In total I wrote 43 tests for the login, the checks and the database code.</p>
+<p>I learned a lot of new skills through this enhancement. My previous exposure to Dash was very limited, so it required extensive research along the way. One of the most difficult parts was sharing data between callbacks. I also realized that simply hiding the admin panel was not adequate security and could be easily broken through. The server must check the login on every single action the admin makes.</p>
+<p>Since I did not have access to the original database, I still tested it with a fabricated one, but still not with a live MongoDB yet. My instructor&#x27;s feedback on this milestone was positive and did not ask for changes, and it confirmed that the security work, like the environment variables and the server-side login checks, was on the right track, so I kept that approach.</p>
+<p>With this project, I have met the security outcome and partly met the outcome with using current tools and techniques. While the enhancement is not perfect, it still has potential for areas to be fixed, such as the admin password being shared in a file, and no HTTPS.</p>
+
+<p><a class="btn" href="docs/Narrative_Software_Design_and_Engineering.docx" download>Download the narrative (Word)</a></p>
+</section>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

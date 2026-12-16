@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center_vertical"
+    android:background="@color/white">
+
+    <!-- Title -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="SMS Notifications"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="@color/purple_700"
+        android:gravity="center"
+        android:layout_marginBottom="24dp" />
+
+    <!-- Description -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="This app would like to send you SMS notifications about:"
+        android:textSize="16sp"
+        android:textColor="@color/dark_gray"
+        android:gravity="center"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Notification Types List -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/light_gray"
+        android:padding="16dp"
+        android:layout_marginBottom="32dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="• Low inventory alerts"
+            android:textSize="14sp"
+            android:textColor="@color/dark_gray"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="• Upcoming event reminders"
+            android:textSize="14sp"
+            android:textColor="@color/dark_gray"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="• Goal progress updates"
+            android:textSize="14sp"
+            android:textColor="@color/dark_gray" />
+
+    </LinearLayout>
+
+    <!-- Permission Status -->
+    <TextView
+        android:id="@+id/permission_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Permission Status: Not Requested"
+        android:textSize="14sp"
+        android:textColor="@color/teal_200"
+        android:gravity="center"
+        android:layout_marginBottom="32dp" />
+
+    <!-- Request Permission Button -->
+    <Button
+        android:id="@+id/request_permission_button"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="Allow SMS Notifications"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:background="@color/purple_700"
+        android:textColor="@color/white"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Deny/Skip Button -->
+    <Button
+        android:id="@+id/deny_permission_button"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="Continue Without Notifications"
+        android:textSize="16sp"
+        android:background="@color/light_gray"
+        android:textColor="@color/dark_gray" />
+
+</LinearLayout>

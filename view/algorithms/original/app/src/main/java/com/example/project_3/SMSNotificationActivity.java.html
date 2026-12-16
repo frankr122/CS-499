@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMSNotificationActivity.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../../../../../../index.html">Home</a><a href="../../../../../../../../../../software.html">Software Design</a><a href="../../../../../../../../../../algorithms.html" aria-current="page">Algorithms</a><a href="../../../../../../../../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../../../../../../algorithms.html">Algorithms and Data Structures</a> &rsaquo; <a href="../../../../../../../../../../code-algorithms-original.html">Original code</a> &rsaquo; app/src/main/java/com/example/project_3/SMSNotificationActivity.java</p>
+<h1>SMSNotificationActivity.java</h1>
+<p><a class="btn" href="../../../../../../../../../../code/algorithms/original/app/src/main/java/com/example/project_3/SMSNotificationActivity.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package com.example.project_3;
+
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+/**
+ * SMSNotificationActivity — Permission gate between login and the inventory grid.
+ *
+ * Shown once after a successful login. Explains what SMS notifications are
+ * used for and lets the user allow or skip them.
+ *
+ * Behavior:
+ *  - &quot;Allow&quot; → triggers the OS permission dialog.
+ *      Granted → navigate to DataGridActivity; SMS alerts will fire.
+ *      Denied  → navigate to DataGridActivity; SMS calls silently no-op.
+ *  - &quot;Continue Without&quot; → navigate to DataGridActivity; SMS disabled.
+ *
+ * The app is fully functional regardless of the user&#x27;s choice.
+ */
+public class SMSNotificationActivity extends AppCompatActivity {
+
+    // Request code used to identify the result in onRequestPermissionsResult
+    private static final int SMS_PERMISSION_REQUEST_CODE = 101;
+
+    // Displays the current SMS permission state to the user
+    private TextView permissionStatusView;
+
+    // -------------------------------------------------------------------------
+    // Lifecycle
+    // -------------------------------------------------------------------------
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_sms_notification);
+
+        permissionStatusView = findViewById(R.id.permission_status);
+        Button requestPermissionButton = findViewById(R.id.request_permission_button);
+        Button denyPermissionButton    = findViewById(R.id.deny_permission_button);
+
+        // Reflect the real permission state as soon as the screen opens
+        updatePermissionStatusLabel();
+
+        requestPermissionButton.setOnClickListener(v -&gt; requestSmsPermission());
+        denyPermissionButton.setOnClickListener(v -&gt; proceedWithoutNotifications());
+    }
+
+    // -------------------------------------------------------------------------
+    // Permission request
+    // -------------------------------------------------------------------------
+
+    /**
+     * Checks the current SEND_SMS permission state.
+     * Already granted  → update label and navigate forward immediately.
+     * Not yet granted  → trigger the OS permission dialog.
+     */
+    private void requestSmsPermission() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS)
+                == PackageManager.PERMISSION_GRANTED) {
+            permissionStatusView.setText(&quot;Permission Status: Granted&quot;);
+            Toast.makeText(this,
+                    &quot;SMS notifications are already enabled.&quot;,
+                    Toast.LENGTH_SHORT).show();
+            navigateToDataGrid();
+        } else {
+            ActivityCompat.requestPermissions(
+                    this,
+                    new String[]{Manifest.permission.SEND_SMS},
+                    SMS_PERMISSION_REQUEST_CODE
+            );
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Permission result callback
+    // -------------------------------------------------------------------------
+
+    /**
+     * Called by Android after the user responds to the permission dialog.
+     * The app navigates to the inventory grid in both cases.
+     * SMS features are skipped gracefully if permission was denied.
+     *
+     * @param requestCode  Matches SMS_PERMISSION_REQUEST_CODE for our request.
+     * @param permissions  The permissions that were requested.
+     * @param grantResults PERMISSION_GRANTED or PERMISSION_DENIED per permission.
+     */
+    @Override
+    public void onRequestPermissionsResult(int requestCode,
+                                           @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
+        if (requestCode == SMS_PERMISSION_REQUEST_CODE) {
+            boolean granted = grantResults.length &gt; 0
+                    &amp;&amp; grantResults[0] == PackageManager.PERMISSION_GRANTED;
+
+            if (granted) {
+                permissionStatusView.setText(&quot;Permission Status: Granted&quot;);
+                Toast.makeText(this,
+                        &quot;SMS notifications enabled! You will receive &quot; +
+                                &quot;low-inventory alerts.&quot;,
+                        Toast.LENGTH_LONG).show();
+            } else {
+                // App continues to work normally without SMS
+                permissionStatusView.setText(&quot;Permission Status: Denied&quot;);
+                Toast.makeText(this,
+                        &quot;SMS notifications disabled. The app will &quot; +
+                                &quot;continue to work normally.&quot;,
+                        Toast.LENGTH_LONG).show();
+            }
+            navigateToDataGrid();
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Skip path
+    // -------------------------------------------------------------------------
+
+    /**
+     * Handles the &quot;Continue Without Notifications&quot; button.
+     * Updates the on-screen label and goes directly to the inventory grid.
+     */
+    private void proceedWithoutNotifications() {
+        permissionStatusView.setText(&quot;Permission Status: Skipped&quot;);
+        Toast.makeText(this,
+                &quot;You can enable SMS notifications later in your device settings.&quot;,
+                Toast.LENGTH_SHORT).show();
+        navigateToDataGrid();
+    }
+
+    // -------------------------------------------------------------------------
+    // Navigation
+    // -------------------------------------------------------------------------
+
+    /**
+     * Starts DataGridActivity after the SMS permission decision is made.
+     * Does not call finish() — allows the user to press Back and return here.
+     */
+    private void navigateToDataGrid() {
+        startActivity(new Intent(this, DataGridActivity.class));
+    }
+
+    // -------------------------------------------------------------------------
+    // UI helpers
+    // -------------------------------------------------------------------------
+
+    /**
+     * Sets the permission status label to reflect the actual current state.
+     * Called in onCreate() so the label is accurate even when returning here.
+     */
+    private void updatePermissionStatusLabel() {
+        boolean granted = ContextCompat.checkSelfPermission(
+                this, Manifest.permission.SEND_SMS)
+                == PackageManager.PERMISSION_GRANTED;
+        permissionStatusView.setText(granted
+                ? &quot;Permission Status: Granted&quot;
+                : &quot;Permission Status: Not Requested&quot;);
+    }
+}</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

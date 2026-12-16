@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../index.html">Home</a><a href="../../../../../software.html">Software Design</a><a href="../../../../../algorithms.html">Algorithms</a><a href="../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../code-databases-enhanced.html">Enhanced code</a> &rsaquo; src/database/Crypto.java</p>
+<h1>Crypto.java</h1>
+<p><a class="btn" href="../../../../../code/databases/enhanced/src/database/Crypto.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package database;
+
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Base64;
+
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
+
+//encrypts the private fields before they go in the database
+//uses AES-GCM; the key comes from a passphrase that is not stored anywhere
+public class Crypto {
+
+	private final SecretKeySpec key;
+
+	public Crypto(String passphrase) {
+		if (passphrase == null || passphrase.isEmpty()) {
+			throw new IllegalArgumentException(&quot;Set the DB_KEY environment variable first&quot;);
+		}
+		try {
+			//hash the passphrase to get the key
+			byte[] keyBytes = MessageDigest.getInstance(&quot;SHA-256&quot;)
+					.digest(passphrase.getBytes(StandardCharsets.UTF_8));
+			key = new SecretKeySpec(keyBytes, &quot;AES&quot;);
+		} catch (GeneralSecurityException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	//returns the iv and encrypted text together as one string
+	public String encrypt(String text) {
+		try {
+			//new random iv for every value
+			byte[] iv = new byte[12];
+			new SecureRandom().nextBytes(iv);
+
+			Cipher cipher = Cipher.getInstance(&quot;AES/GCM/NoPadding&quot;);
+			cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(128, iv));
+			byte[] encrypted = cipher.doFinal(text.getBytes(StandardCharsets.UTF_8));
+
+			byte[] all = new byte[iv.length + encrypted.length];
+			System.arraycopy(iv, 0, all, 0, iv.length);
+			System.arraycopy(encrypted, 0, all, iv.length, encrypted.length);
+			return Base64.getEncoder().encodeToString(all);
+		} catch (GeneralSecurityException e) {
+			throw new IllegalStateException(&quot;Encryption failed&quot;, e);
+		}
+	}
+
+	public String decrypt(String stored) {
+		try {
+			byte[] all = Base64.getDecoder().decode(stored);
+
+			Cipher cipher = Cipher.getInstance(&quot;AES/GCM/NoPadding&quot;);
+			cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, all, 0, 12));
+			return new String(cipher.doFinal(all, 12, all.length - 12), StandardCharsets.UTF_8);
+		} catch (GeneralSecurityException | IllegalArgumentException e) {
+			throw new IllegalStateException(&quot;Could not decrypt the data (wrong key?)&quot;, e);
+		}
+	}
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

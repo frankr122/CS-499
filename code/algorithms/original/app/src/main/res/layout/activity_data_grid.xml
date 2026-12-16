@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Root is a FrameLayout so the Floating Action Button can sit on top
+    of the scrollable grid, anchored to the bottom-right corner.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white">
+
+    <!-- Main content column -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Screen Title -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Inventory"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="@color/purple_700"
+            android:layout_marginBottom="12dp" />
+
+        <!-- SMS Settings shortcut -->
+        <Button
+            android:id="@+id/sms_settings_button"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:text="SMS Settings"
+            android:textSize="12sp"
+            android:background="@color/teal_200"
+            android:textColor="@color/dark_gray"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Column Headers -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:background="@color/purple_700"
+            android:padding="10dp"
+            android:layout_marginBottom="2dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.5"
+                android:text="Item Name"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                android:textSize="13sp" />
+
+            <!-- The − qty + Del columns share fixed space matching the buttons in each row -->
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textSize="13sp" />
+
+            <TextView
+                android:layout_width="40dp"
+                android:layout_height="wrap_content"
+                android:text="Qty"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:gravity="center" />
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textSize="13sp" />
+
+            <TextView
+                android:layout_width="48dp"
+                android:layout_height="wrap_content"
+                android:text="Del"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:gravity="center" />
+        </LinearLayout>
+
+        <!-- Low stock legend -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="⚠ Highlighted rows = low stock (≤ 5 units)"
+            android:textSize="11sp"
+            android:textColor="@color/dark_gray"
+            android:background="@color/light_gray"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:layout_marginBottom="4dp" />
+
+        <!-- Scrollable grid — rows added dynamically by DataGridActivity -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:id="@+id/data_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+        </ScrollView>
+
+    </LinearLayout>
+
+    <!--
+        Floating Action Button — positioned bottom-right.
+        DataGridActivity finds this via android:id="@+id/fab_add_item".
+    -->
+    <TextView
+        android:id="@+id/fab_add_item"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="24dp"
+        android:text="+"
+        android:textSize="28sp"
+        android:textColor="@color/white"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:background="@color/purple_700"
+        android:elevation="6dp"
+        android:contentDescription="Add inventory item" />
+
+</FrameLayout>

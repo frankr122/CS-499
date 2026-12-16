@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRUD_Python_Module.py | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../index.html">Home</a><a href="../../../software.html" aria-current="page">Software Design</a><a href="../../../algorithms.html">Algorithms</a><a href="../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../software.html">Software Design and Engineering</a> &rsaquo; <a href="../../../code-software-original.html">Original code</a> &rsaquo; CRUD_Python_Module.py</p>
+<h1>CRUD_Python_Module.py</h1>
+<p><a class="btn" href="../../../code/software/original/CRUD_Python_Module.py" download>Download file</a></p>
+<pre class="code" tabindex="0"><code># Example Python Code to Insert a Document 
+
+from pymongo import MongoClient 
+from bson.objectid import ObjectId 
+
+class AnimalShelter(object): 
+    &quot;&quot;&quot; CRUD operations for Animal collection in MongoDB &quot;&quot;&quot; 
+
+    def __init__(self): 
+        # Initializing the MongoClient. This helps to access the MongoDB 
+        # databases and collections. This is hard-wired to use the aac 
+        # database, the animals collection, and the aac user. 
+        # 
+        # You must edit the password below for your environment. 
+        # 
+        # Connection Variables 
+        # 
+        USER = &#x27;aacuser&#x27; 
+        PASS = &#x27;SNHU1234&#x27; 
+        HOST = &#x27;localhost&#x27; 
+        PORT = 27017 
+        DB = &#x27;aac&#x27; 
+        COL = &#x27;animals&#x27; 
+        # 
+        # Initialize Connection 
+        # 
+        self.client = MongoClient(&#x27;mongodb://%s:%s@%s:%d&#x27; % (USER,PASS,HOST,PORT)) 
+        self.database = self.client[&#x27;%s&#x27; % (DB)] 
+        self.collection = self.database[&#x27;%s&#x27; % (COL)] 
+
+    # Create a method to return the next available record number for use in the create method
+            
+    # Complete this create method to implement the C in CRUD. 
+    def create(self, data):
+        try:
+            if data is not None:
+                self.collection.insert_one(data)
+                return True
+            else:
+                return False
+        except Exception as e:
+            print(&quot;Create failed&quot;,e)
+            return False
+
+    # Create method to implement the R in CRUD.
+    def read(self,query):
+        try:
+            if query is not None:
+                cursor=self.collection.find(query)
+                return list(cursor)
+            else:
+                return []
+            
+        except Exception as e:
+            print(&quot;Read failed&quot;,e)
+            return []
+        
+    # Create method to implement the U in CRUD.
+    def update(self, query, new_values):
+        try:
+            if query is not None and new_values is not None:
+                # Use $set to update fields
+                result = self.collection.update_many(query, {&quot;$set&quot;: new_values})
+                return result.modified_count
+            else:
+                return 0
+        except Exception as e:
+            print(&quot;Update failed&quot;, e)
+            return 0
+
+    # Create method to implement the D in CRUD.
+    def delete(self, query):
+        try:
+            if query is not None:
+                result = self.collection.delete_many(query)
+                return result.deleted_count
+            else:
+                return 0
+        except Exception as e:
+            print(&quot;Delete failed&quot;, e)
+            return 0</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

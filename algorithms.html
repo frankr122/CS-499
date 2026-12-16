@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enhancement Two: Algorithms and Data Structures | Rebekah Frank</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="index.html">Home</a><a href="software.html">Software Design</a><a href="algorithms.html" aria-current="page">Algorithms</a><a href="databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<h1>Enhancement Two: Algorithms and Data Structures</h1>
+<p class="lead">Inventory Manager Android App (CS 360)</p>
+<p>An Android inventory app that now uses a HashMap, a hand-written trie and a TreeSet for fast search, duplicate checks and low-stock alerts.</p>
+<div class="cards two">
+  <a class="card" href="code-algorithms-original.html"><strong>Original code</strong><span>The project before my changes</span></a>
+  <a class="card" href="code-algorithms-enhanced.html"><strong>Enhanced code</strong><span>The project after my changes</span></a>
+</div>
+<section class="narr">
+<h2 class="sec">Narrative</h2>
+<p>This artifact was created for CS 360 (2026 C-3 May – Jun) and features an Android inventory app with Java and SQLite. The user logs into the app and can change, add, or delete items in inventory listed in a grid. The app sends a text message when an item is running low.</p>
+<p>I chose this app because it served its basic function but ran into slowdowns when more items were introduced. Every time the screen opened it would read the entire table again. There was no search bar, making looking for specific items difficult, and low stock alerts only triggered when quantity hit exactly 5.</p>
+<p>I started by adding an index that loads the data once and keeps three structures in step with the database. A HashMap checks for duplicate names which not only helped with memory saving but in a real inventory app would reduce confusion and miscounts. A trie I wrote handles searches as you type. A TreeSet keeps items sorted by quantity, so the low-stock list is ready. Additionally, the low stock alert also fires when an item hits 5 and below. In total, I wrote 14 tests for the enhancement.</p>
+<p>My biggest takeaway from this project was learning about sorted structures. An item must come out of the TreeSet before its quantity changes and go back in after. When I purposefully broke that in a test, the same item then showed up twice. Something else I learned is that every speed-up has an equal cost. Each item now is stored in three places, however for small inventory the tradeoff may not be worth it.</p>
+<p>Also, I found that old data can break new rules. If the database already has two items with the same name, the index only keeps one. My instructor&#x27;s feedback was positive and did not ask for changes, and it said my choice of structures fit each task, so I kept that design.</p>
+<p>With this project I have fully met the outcome about algorithms and design trade-offs. Some items that could see further improvement would be with the searches only matching at the start of a name, and that the login is still stored in plain-text passwords.</p>
+
+<p><a class="btn" href="docs/Narrative_Algorithms_and_Data_Structures.docx" download>Download the narrative (Word)</a></p>
+</section>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

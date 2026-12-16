@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>validation.py | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../index.html">Home</a><a href="../../../software.html" aria-current="page">Software Design</a><a href="../../../algorithms.html">Algorithms</a><a href="../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../software.html">Software Design and Engineering</a> &rsaquo; <a href="../../../code-software-enhanced.html">Enhanced code</a> &rsaquo; validation.py</p>
+<h1>validation.py</h1>
+<p><a class="btn" href="../../../code/software/enhanced/validation.py" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>&quot;&quot;&quot;Validation for animal records entered through the admin panel.&quot;&quot;&quot;
+
+import math
+
+ANIMAL_TYPES = [&quot;Dog&quot;, &quot;Cat&quot;, &quot;Bird&quot;, &quot;Livestock&quot;, &quot;Other&quot;]
+SEX_VALUES = [&quot;Intact Male&quot;, &quot;Intact Female&quot;, &quot;Neutered Male&quot;, &quot;Spayed Female&quot;, &quot;Unknown&quot;]
+
+# maximum character length for each text field.
+TEXT_FIELDS = {&quot;animal_id&quot;: 20, &quot;breed&quot;: 60, &quot;color&quot;: 40, &quot;name&quot;: 40}
+# allowed ranges for age and location values.
+NUMBER_FIELDS = {
+    &quot;age_upon_outcome_in_weeks&quot;: (0, 1500),
+    &quot;location_lat&quot;: (-90, 90),
+    &quot;location_long&quot;: (-180, 180),
+}
+REQUIRED = [&quot;animal_id&quot;, &quot;animal_type&quot;, &quot;breed&quot;, &quot;sex_upon_outcome&quot;,
+            &quot;age_upon_outcome_in_weeks&quot;, &quot;location_lat&quot;, &quot;location_long&quot;]
+
+# Characters blocked in text fields to prevent MongoDB
+# query syntax from being entered through the admin form.
+BAD_CHARS = &#x27;${}[]\\&quot;&#x27;
+
+# fields a query is allowed to match on
+QUERY_FIELDS = [&quot;rec_num&quot;, &quot;animal_id&quot;, &quot;animal_type&quot;, &quot;breed&quot;, &quot;name&quot;]
+
+
+class ValidationError(ValueError):
+    &quot;&quot;&quot;Raised when the input does not pass the checks.&quot;&quot;&quot;
+
+
+def clean_text(label, value, max_len):
+    &quot;&quot;&quot;Check a text value and remove extra spaces.&quot;&quot;&quot;
+    if not isinstance(value, str):
+        raise ValidationError(f&quot;{label} must be text&quot;)
+    value = value.strip()
+    if len(value) &gt; max_len:
+        raise ValidationError(f&quot;{label} must be {max_len} characters or fewer&quot;)
+    if any(ch in value for ch in BAD_CHARS):
+        raise ValidationError(f&quot;{label} has characters that are not allowed&quot;)
+    return value
+
+
+def clean_number(label, value, low, high):
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise ValidationError(f&quot;{label} must be a number&quot;)
+    try:
+        number = float(value)
+    except ValueError:
+        raise ValidationError(f&quot;{label} must be a number&quot;)
+    if math.isnan(number) or math.isinf(number) or not low &lt;= number &lt;= high:
+        raise ValidationError(f&quot;{label} must be between {low} and {high}&quot;)
+    return number
+
+
+def validate_animal(data, require_all=True):
+    &quot;&quot;&quot;Return a cleaned copy of an animal record or raise ValidationError.
+
+    With require_all=False only the fields given are checked (for small updates).
+    &quot;&quot;&quot;
+    if not isinstance(data, dict) or not data:
+        raise ValidationError(&quot;No animal data given&quot;)
+    problems = []
+    cleaned = {}
+    known = set(TEXT_FIELDS) | set(NUMBER_FIELDS) | {&quot;animal_type&quot;, &quot;sex_upon_outcome&quot;}
+    if any(key not in known for key in data):
+        problems.append(&quot;Unknown fields are not allowed&quot;)
+    if require_all:
+        problems += [f&quot;{name} is required&quot; for name in REQUIRED if data.get(name) in (None, &quot;&quot;)]
+
+    for name, value in data.items():
+        if name not in known or (require_all and name in REQUIRED and value in (None, &quot;&quot;)):
+            continue
+        try:
+            if name in TEXT_FIELDS:
+                cleaned[name] = clean_text(name, value, TEXT_FIELDS[name])
+            elif name in NUMBER_FIELDS:
+                cleaned[name] = clean_number(name, value, *NUMBER_FIELDS[name])
+            else:  # animal_type or sex_upon_outcome
+                choices = ANIMAL_TYPES if name == &quot;animal_type&quot; else SEX_VALUES
+                if value not in choices:
+                    raise ValidationError(f&quot;{name} must be one of: &quot; + &quot;, &quot;.join(choices))
+                cleaned[name] = value
+        except ValidationError as err:
+            problems.append(str(err))
+    if problems:
+        raise ValidationError(&quot;; &quot;.join(problems))
+    return cleaned
+
+
+def safe_query(query):
+    &quot;&quot;&quot;Only allow exact matches on a few known fields (used for update and delete).
+
+    An empty query is refused so delete({}) can never remove everything.
+    &quot;&quot;&quot;
+    if not isinstance(query, dict) or not query:
+        raise ValidationError(&quot;Query cannot be empty&quot;)
+    for key, value in query.items():
+        if key not in QUERY_FIELDS:
+            raise ValidationError(&quot;Query uses a field that is not allowed&quot;)
+        if isinstance(value, bool) or not isinstance(value, (str, int)):
+            raise ValidationError(&quot;Query values must be plain text or whole numbers&quot;)
+        if isinstance(value, str) and any(ch in value for ch in BAD_CHARS):
+            raise ValidationError(&quot;Query has characters that are not allowed&quot;)
+    return query
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

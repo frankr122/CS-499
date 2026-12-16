@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AppointmentTest.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../index.html">Home</a><a href="../../../../../software.html">Software Design</a><a href="../../../../../algorithms.html">Algorithms</a><a href="../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../code-databases-enhanced.html">Enhanced code</a> &rsaquo; test/appointment/AppointmentTest.java</p>
+<h1>AppointmentTest.java</h1>
+<p><a class="btn" href="../../../../../code/databases/enhanced/test/appointment/AppointmentTest.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package appointment;
+
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import java.util.Date;
+
+public class AppointmentTest {
+
+	//tests successful appointment creation
+    @Test
+    public void testAppointmentCreatedSuccessfully() {
+        Date futureDate = new Date(System.currentTimeMillis() + 100000);
+        Appointment appointment = new Appointment(&quot;12345&quot;, futureDate, &quot;Doctor visit&quot;);
+
+        assertEquals(&quot;12345&quot;, appointment.getAppointmentId());
+        assertEquals(futureDate, appointment.getAppointmentDate());
+        assertEquals(&quot;Doctor visit&quot;, appointment.getDescription());
+    }
+
+    //tests if an appointment id is too long
+    @Test
+    public void testAppointmentIdTooLong() {
+        Date futureDate = new Date(System.currentTimeMillis() + 100000);
+
+        assertThrows(IllegalArgumentException.class, () -&gt; {
+            new Appointment(&quot;12345678901&quot;, futureDate, &quot;Checkup&quot;);
+        });
+    }
+
+    //tests if an appointment date is set to a past date
+    @Test
+    public void testAppointmentDateInPast() {
+        Date pastDate = new Date(System.currentTimeMillis() - 100000);
+
+        assertThrows(IllegalArgumentException.class, () -&gt; {
+            new Appointment(&quot;123&quot;, pastDate, &quot;Past appointment&quot;);
+        });
+    }
+
+    //tests if the description is too long
+    @Test
+    public void testDescriptionTooLong() {
+        Date futureDate = new Date(System.currentTimeMillis() + 100000);
+
+        assertThrows(IllegalArgumentException.class, () -&gt; {
+            new Appointment(&quot;123&quot;, futureDate,
+                &quot;This description is way too long and exceeds the fifty character limit allowed&quot;);
+        });
+    }
+
+    //tests setting a new description
+    @Test
+    public void testSetDescription() {
+        Date futureDate = new Date(System.currentTimeMillis() + 100000);
+        Appointment appointment = new Appointment(&quot;1&quot;, futureDate, &quot;Old&quot;);
+
+        appointment.setDescription(&quot;New description&quot;);
+        assertEquals(&quot;New description&quot;, appointment.getDescription());
+    }
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

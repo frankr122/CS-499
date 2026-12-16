@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ContactService.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../../index.html">Home</a><a href="../../../../../../software.html">Software Design</a><a href="../../../../../../algorithms.html">Algorithms</a><a href="../../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../../code-databases-original.html">Original code</a> &rsaquo; CS320/Project1/ContactService/ContactService.java</p>
+<h1>ContactService.java</h1>
+<p><a class="btn" href="../../../../../../code/databases/original/CS320/Project1/ContactService/ContactService.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package contact;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class ContactService {
+	
+	//stores contact using contact ID as key
+	private Map&lt;String, Contact&gt; contacts;
+	
+	//constructor initializing hashmap
+	public ContactService() {
+		contacts = new HashMap&lt;String, Contact&gt;();
+		
+	}
+	//adds new contact to map
+	public void addContact(Contact contact) {
+		String id = contact.getContactID();
+		//checks if id exists
+		if (contacts.containsKey(id)) {
+			throw new IllegalArgumentException(&quot;Contact Id already exists&quot;);
+		}
+		contacts.put(id, contact);
+	}
+	//deletes contact
+	public void deleteContact(String contactId) {
+		if (contacts.containsKey(contactId)) {
+			contacts.remove(contactId);
+			
+		}
+		else {
+			throw new IllegalArgumentException(&quot;Contact Id not found&quot;);
+		}
+	}
+	//updates first name
+	public void updateFirstName(String contactId, String firstName) {
+		if (contacts.containsKey(contactId)) {
+			Contact contact = contacts.get(contactId);
+			contact.setFirstName(firstName);
+		}
+		else {
+			throw new IllegalArgumentException(&quot;Contact Id not found&quot;);
+		}
+	}
+	//updates last name
+	public void updateLastName(String contactId, String lastName) {
+		if (contacts.containsKey(contactId)) {
+			Contact contact = contacts.get(contactId);
+			contact.setLastName(lastName);
+		}
+		else {
+			throw new IllegalArgumentException(&quot;Contact Id not found&quot;);
+		}
+	}
+	//updates phone number
+	public void updatePhoneNumber(String contactId, String phoneNumber) {
+		if (contacts.containsKey(contactId)) {
+			Contact contact = contacts.get(contactId);
+			contact.setPhoneNumber(phoneNumber);
+		}
+		else {
+			throw new IllegalArgumentException(&quot;Contact Id not found&quot;);
+		}
+	}
+	//updates address
+	public void updateAddress(String contactId, String address) {
+		if (contacts.containsKey(contactId)) {
+			Contact contact = contacts.get(contactId);
+			contact.setAddress(address);
+		}
+		else {
+			throw new IllegalArgumentException(&quot;Contact Id not found&quot;);
+		}
+	}
+	//returns contact object
+	public Contact getContact (String contactId) {
+		if (contacts.containsKey(contactId)) {
+			return contacts.get(contactId);
+		}
+		else {
+			return null;
+		}
+	}
+
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

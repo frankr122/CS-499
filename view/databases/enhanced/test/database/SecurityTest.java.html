@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecurityTest.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../index.html">Home</a><a href="../../../../../software.html">Software Design</a><a href="../../../../../algorithms.html">Algorithms</a><a href="../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../code-databases-enhanced.html">Enhanced code</a> &rsaquo; test/database/SecurityTest.java</p>
+<h1>SecurityTest.java</h1>
+<p><a class="btn" href="../../../../../code/databases/enhanced/test/database/SecurityTest.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package database;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import contact.Contact;
+import contact.ContactService;
+import security.User;
+
+public class SecurityTest {
+
+	TestSetup t;
+	ContactService contacts;
+
+	@BeforeEach
+	void setUp() {
+		t = new TestSetup();
+		contacts = new ContactService(t.db, t.crypto, t.admin);
+		contacts.addContact(new Contact(&quot;1&quot;, &quot;Joe&quot;, &quot;Bob&quot;, &quot;7898675309&quot;, &quot;369 Test Street&quot;));
+	}
+
+	@AfterEach
+	void tearDown() {
+		t.close();
+	}
+
+	//reads a column straight from the table, like someone with the file would
+	private String rawValue(String table, String column, String where, String id) throws Exception {
+		String sql = &quot;SELECT &quot; + column + &quot; FROM &quot; + table + &quot; WHERE &quot; + where + &quot; = ?&quot;;
+		try (PreparedStatement ps = t.db.getConnection().prepareStatement(sql)) {
+			ps.setString(1, id);
+			ResultSet rs = ps.executeQuery();
+			rs.next();
+			return rs.getString(1);
+		}
+	}
+
+	//---- encryption ----
+
+	@Test
+	void testDataIsEncryptedInDatabase() throws Exception {
+		assertFalse(rawValue(&quot;contacts&quot;, &quot;phone&quot;, &quot;contact_id&quot;, &quot;1&quot;).contains(&quot;7898675309&quot;));
+		assertFalse(rawValue(&quot;contacts&quot;, &quot;address&quot;, &quot;contact_id&quot;, &quot;1&quot;).contains(&quot;369&quot;));
+	}
+
+	@Test
+	void testWrongKeyCannotDecrypt() {
+		String stored = t.crypto.encrypt(&quot;secret&quot;);
+		Crypto other = new Crypto(&quot;another passphrase&quot;);
+		assertThrows(IllegalStateException.class, () -&gt; other.decrypt(stored));
+	}
+
+	//---- access control and login ----
+
+	@Test
+	void testViewerCanReadButNotChange() {
+		ContactService v = new ContactService(t.db, t.crypto, t.viewer);
+		assertEquals(&quot;Joe&quot;, v.getContact(&quot;1&quot;).getFirstName());
+		assertThrows(SecurityException.class, () -&gt; v.addContact(new Contact(&quot;2&quot;, &quot;A&quot;, &quot;B&quot;, &quot;1112223333&quot;, &quot;x&quot;)));
+		assertThrows(SecurityException.class, () -&gt; v.deleteContact(&quot;1&quot;));
+		assertThrows(SecurityException.class, () -&gt; v.updateFirstName(&quot;1&quot;, &quot;Sam&quot;));
+		assertEquals(&quot;Joe&quot;, contacts.getContact(&quot;1&quot;).getFirstName());
+	}
+
+	@Test
+	void testLogin() {
+		assertTrue(t.db.login(&quot;admin&quot;, &quot;adminpass1&quot;).isAdmin());
+		assertNull(t.db.login(&quot;admin&quot;, &quot;wrongpass&quot;));
+		assertNull(t.db.login(&quot;nobody&quot;, &quot;adminpass1&quot;));
+	}
+
+	@Test
+	void testPasswordIsNotStoredAsText() throws Exception {
+		assertFalse(rawValue(&quot;users&quot;, &quot;password_hash&quot;, &quot;username&quot;, &quot;admin&quot;).contains(&quot;adminpass1&quot;));
+	}
+
+	//---- SQL injection ----
+
+	@Test
+	void testSqlInjectionInIds() {
+		assertNull(contacts.getContact(&quot;1&#x27; OR &#x27;1&#x27;=&#x27;1&quot;));
+		assertThrows(IllegalArgumentException.class, () -&gt; contacts.deleteContact(&quot;1&#x27; OR &#x27;1&#x27;=&#x27;1&quot;));
+		contacts.getContact(&quot;1&#x27;; DROP TABLE contacts; --&quot;);
+		assertEquals(&quot;Joe&quot;, contacts.getContact(&quot;1&quot;).getFirstName());
+	}
+
+	@Test
+	void testSqlInjectionInLogin() {
+		assertNull(t.db.login(&quot;admin&#x27; --&quot;, &quot;x&quot;));
+		assertNull(t.db.login(&quot;&#x27; OR &#x27;1&#x27;=&#x27;1&quot;, &quot;&#x27; OR &#x27;1&#x27;=&#x27;1&quot;));
+	}
+
+	//---- activity log ----
+
+	@Test
+	void testLogRecordsActions() {
+		t.db.login(&quot;admin&quot;, &quot;wrongpass&quot;);
+		ContactService v = new ContactService(t.db, t.crypto, t.viewer);
+		assertThrows(SecurityException.class, () -&gt; v.deleteContact(&quot;1&quot;));
+		String all = String.join(&quot;\n&quot;, t.db.recentLog(50));
+		assertTrue(all.contains(&quot;ADD_CONTACT | 1 | OK&quot;));
+		assertTrue(all.contains(&quot;admin | LOGIN | - | FAILED&quot;));
+		assertTrue(all.contains(&quot;viewer | DELETE_CONTACT | 1 | DENIED&quot;));
+	}
+
+	@Test
+	void testLogHasNoPrivateData() {
+		contacts.updatePhoneNumber(&quot;1&quot;, &quot;1112223333&quot;);
+		String all = String.join(&quot;\n&quot;, t.db.recentLog(50));
+		assertFalse(all.contains(&quot;7898675309&quot;));
+		assertFalse(all.contains(&quot;1112223333&quot;));
+		assertFalse(all.contains(&quot;adminpass1&quot;));
+	}
+
+	//---- backup ----
+
+	@Test
+	void testBackupCanBeOpened() throws Exception {
+		File dir = Files.createTempDirectory(&quot;backuptest&quot;).toFile();
+		Database live = new Database(new File(dir, &quot;live.db&quot;).getPath());
+		User admin = new User(&quot;admin&quot;, true);
+		new ContactService(live, t.crypto, admin)
+				.addContact(new Contact(&quot;1&quot;, &quot;Joe&quot;, &quot;Bob&quot;, &quot;7898675309&quot;, &quot;369 Test Street&quot;));
+
+		String backup = live.backup(new File(dir, &quot;backups&quot;).getPath());
+		live.close();
+
+		Database restored = new Database(backup);
+		ContactService cs = new ContactService(restored, t.crypto, admin);
+		assertEquals(&quot;7898675309&quot;, cs.getContact(&quot;1&quot;).getPhoneNumber());
+		restored.close();
+	}
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AppointmentService.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../index.html">Home</a><a href="../../../../../software.html">Software Design</a><a href="../../../../../algorithms.html">Algorithms</a><a href="../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../code-databases-enhanced.html">Enhanced code</a> &rsaquo; src/appointment/AppointmentService.java</p>
+<h1>AppointmentService.java</h1>
+<p><a class="btn" href="../../../../../code/databases/enhanced/src/appointment/AppointmentService.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package appointment;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Date;
+
+import database.Crypto;
+import database.Database;
+import security.User;
+
+//stores appointments in the database (the date is saved as milliseconds)
+public class AppointmentService {
+
+    private final Database db;
+    private final Crypto crypto;
+    private final User user;
+
+    public AppointmentService(Database db, Crypto crypto, User user) {
+        if (user == null) {
+            throw new IllegalArgumentException(&quot;Log in first&quot;);
+        }
+        this.db = db;
+        this.crypto = crypto;
+        this.user = user;
+    }
+
+    // only admins can add or delete
+    private void checkAdmin(String action, String id) {
+        if (!user.isAdmin()) {
+            db.log(user.getUsername(), action, id, &quot;DENIED&quot;);
+            throw new SecurityException(&quot;You do not have permission to do that&quot;);
+        }
+    }
+
+    // add appointment
+    public void addAppointment(Appointment appointment) {
+        String id = appointment.getAppointmentId();
+        checkAdmin(&quot;ADD_APPOINTMENT&quot;, id);
+        if (read(id) != null) {
+            db.log(user.getUsername(), &quot;ADD_APPOINTMENT&quot;, id, &quot;FAILED&quot;);
+            throw new IllegalArgumentException(&quot;Appointment ID already exists&quot;);
+        }
+        String sql = &quot;INSERT INTO appointments (appointment_id, appointment_date, description) VALUES (?, ?, ?)&quot;;
+        try (PreparedStatement ps = db.getConnection().prepareStatement(sql)) {
+            ps.setString(1, id);
+            ps.setLong(2, appointment.getAppointmentDate().getTime());
+            ps.setString(3, crypto.encrypt(appointment.getDescription()));
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException(&quot;Database error&quot;, e);
+        }
+        db.log(user.getUsername(), &quot;ADD_APPOINTMENT&quot;, id, &quot;OK&quot;);
+    }
+
+    // delete appointment by ID
+    public void deleteAppointment(String appointmentId) {
+        checkAdmin(&quot;DELETE_APPOINTMENT&quot;, appointmentId);
+        if (read(appointmentId) == null) {
+            db.log(user.getUsername(), &quot;DELETE_APPOINTMENT&quot;, appointmentId, &quot;FAILED&quot;);
+            return;
+        }
+        String sql = &quot;DELETE FROM appointments WHERE appointment_id = ?&quot;;
+        try (PreparedStatement ps = db.getConnection().prepareStatement(sql)) {
+            ps.setString(1, appointmentId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException(&quot;Database error&quot;, e);
+        }
+        db.log(user.getUsername(), &quot;DELETE_APPOINTMENT&quot;, appointmentId, &quot;OK&quot;);
+    }
+
+    // returns the appointment, or null if not found
+    public Appointment getAppointment(String appointmentId) {
+        Appointment appointment = read(appointmentId);
+        db.log(user.getUsername(), &quot;GET_APPOINTMENT&quot;, appointmentId, appointment == null ? &quot;FAILED&quot; : &quot;OK&quot;);
+        return appointment;
+    }
+
+    // reads and decrypts one appointment (no logging)
+    private Appointment read(String appointmentId) {
+        String sql = &quot;SELECT appointment_date, description FROM appointments WHERE appointment_id = ?&quot;;
+        try (PreparedStatement ps = db.getConnection().prepareStatement(sql)) {
+            ps.setString(1, appointmentId);
+            ResultSet rs = ps.executeQuery();
+            if (!rs.next()) {
+                return null;
+            }
+            return Appointment.fromDatabase(appointmentId, new Date(rs.getLong(1)),
+                    crypto.decrypt(rs.getString(2)));
+        } catch (SQLException e) {
+            throw new IllegalStateException(&quot;Database error&quot;, e);
+        }
+    }
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

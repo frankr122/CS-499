@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../index.html">Home</a><a href="../../../../../software.html">Software Design</a><a href="../../../../../algorithms.html">Algorithms</a><a href="../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../code-databases-enhanced.html">Enhanced code</a> &rsaquo; src/database/Database.java</p>
+<h1>Database.java</h1>
+<p><a class="btn" href="../../../../../code/databases/enhanced/src/database/Database.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package database;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.Date;
+import java.util.List;
+
+import security.User;
+
+//opens the SQLite database and handles tables, users, the activity log and backups
+public class Database {
+
+	private final Connection connection;
+	private final String path;
+
+	//path is the database file (&quot;:memory:&quot; is used for tests)
+	public Database(String path) throws SQLException {
+		this.path = path;
+		connection = DriverManager.getConnection(&quot;jdbc:sqlite:&quot; + path);
+		try (Statement st = connection.createStatement()) {
+			//private fields are stored encrypted (see Crypto)
+			st.execute(&quot;CREATE TABLE IF NOT EXISTS contacts (contact_id TEXT PRIMARY KEY, &quot;
+					+ &quot;first_name TEXT, last_name TEXT, phone TEXT, address TEXT)&quot;);
+			st.execute(&quot;CREATE TABLE IF NOT EXISTS tasks (task_id TEXT PRIMARY KEY, &quot;
+					+ &quot;name TEXT, description TEXT)&quot;);
+			st.execute(&quot;CREATE TABLE IF NOT EXISTS appointments (appointment_id TEXT PRIMARY KEY, &quot;
+					+ &quot;appointment_date INTEGER, description TEXT)&quot;);
+			st.execute(&quot;CREATE TABLE IF NOT EXISTS users (username TEXT PRIMARY KEY, &quot;
+					+ &quot;salt TEXT, password_hash TEXT, is_admin INTEGER)&quot;);
+			st.execute(&quot;CREATE TABLE IF NOT EXISTS activity_log (id INTEGER PRIMARY KEY AUTOINCREMENT, &quot;
+					+ &quot;time TEXT, username TEXT, action TEXT, target TEXT, result TEXT)&quot;);
+		}
+	}
+
+	public Connection getConnection() {
+		return connection;
+	}
+
+	//---- users ----
+
+	public boolean hasUsers() {
+		try (PreparedStatement ps = connection.prepareStatement(&quot;SELECT 1 FROM users&quot;)) {
+			return ps.executeQuery().next();
+		} catch (SQLException e) {
+			throw new IllegalStateException(&quot;Database error&quot;, e);
+		}
+	}
+
+	public void addUser(String username, String password, boolean admin) {
+		if (username == null || username.isEmpty() || password == null || password.length() &lt; 8) {
+			throw new IllegalArgumentException(&quot;Invalid username or password (8 characters minimum)&quot;);
+		}
+		//random salt so the same password gives a different hash each time
+		byte[] salt = new byte[16];
+		new SecureRandom().nextBytes(salt);
+
+		String sql = &quot;INSERT INTO users (username, salt, password_hash, is_admin) VALUES (?, ?, ?, ?)&quot;;
+		try (PreparedStatement ps = connection.prepareStatement(sql)) {
+			ps.setString(1, username);
+			ps.setString(2, Base64.getEncoder().encodeToString(salt));
+			ps.setString(3, hash(password, salt));
+			ps.setInt(4, admin ? 1 : 0);
+			ps.executeUpdate();
+		} catch (SQLException e) {
+			throw new IllegalArgumentException(&quot;That username already exists&quot;, e);
+		}
+	}
+
+	//returns the user, or null if the username or password is wrong
+	public User login(String username, String password) {
+		String sql = &quot;SELECT salt, password_hash, is_admin FROM users WHERE username = ?&quot;;
+		try (PreparedStatement ps = connection.prepareStatement(sql)) {
+			ps.setString(1, username);
+			ResultSet rs = ps.executeQuery();
+			if (rs.next() &amp;&amp; password != null) {
+				byte[] salt = Base64.getDecoder().decode(rs.getString(1));
+				if (hash(password, salt).equals(rs.getString(2))) {
+					log(username, &quot;LOGIN&quot;, &quot;-&quot;, &quot;OK&quot;);
+					return new User(username, rs.getInt(3) == 1);
+				}
+			}
+		} catch (SQLException e) {
+			throw new IllegalStateException(&quot;Database error&quot;, e);
+		}
+		log(username, &quot;LOGIN&quot;, &quot;-&quot;, &quot;FAILED&quot;);
+		return null;
+	}
+
+	//hash of the salt and password
+	private String hash(String password, byte[] salt) {
+		try {
+			MessageDigest md = MessageDigest.getInstance(&quot;SHA-256&quot;);
+			md.update(salt);
+			md.update(password.getBytes(StandardCharsets.UTF_8));
+			return Base64.getEncoder().encodeToString(md.digest());
+		} catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	//---- activity log ----
+
+	//only ids and actions are logged, never phone numbers, addresses or passwords
+	public void log(String username, String action, String target, String result) {
+		String sql = &quot;INSERT INTO activity_log (time, username, action, target, result) VALUES (?, ?, ?, ?, ?)&quot;;
+		try (PreparedStatement ps = connection.prepareStatement(sql)) {
+			ps.setString(1, new Date().toString());
+			ps.setString(2, username);
+			ps.setString(3, action);
+			ps.setString(4, target);
+			ps.setString(5, result);
+			ps.executeUpdate();
+		} catch (SQLException e) {
+			//a logging problem should not crash the program
+			System.err.println(&quot;Could not write to the activity log&quot;);
+		}
+	}
+
+	//returns the newest entries first
+	public List&lt;String&gt; recentLog(int count) {
+		List&lt;String&gt; entries = new ArrayList&lt;&gt;();
+		String sql = &quot;SELECT time, username, action, target, result FROM activity_log ORDER BY id DESC LIMIT ?&quot;;
+		try (PreparedStatement ps = connection.prepareStatement(sql)) {
+			ps.setInt(1, count);
+			ResultSet rs = ps.executeQuery();
+			while (rs.next()) {
+				entries.add(rs.getString(1) + &quot; | &quot; + rs.getString(2) + &quot; | &quot; + rs.getString(3)
+						+ &quot; | &quot; + rs.getString(4) + &quot; | &quot; + rs.getString(5));
+			}
+		} catch (SQLException e) {
+			System.err.println(&quot;Could not read the activity log&quot;);
+		}
+		return entries;
+	}
+
+	//---- backup ----
+
+	//copies the database file into the backup folder
+	public String backup(String folder) throws IOException {
+		new File(folder).mkdirs();
+		String name = &quot;backup_&quot; + new SimpleDateFormat(&quot;yyyyMMdd_HHmmss&quot;).format(new Date()) + &quot;.db&quot;;
+		File copy = new File(folder, name);
+		Files.copy(new File(path).toPath(), copy.toPath(), StandardCopyOption.REPLACE_EXISTING);
+		return copy.getPath();
+	}
+
+	public void close() {
+		try {
+			connection.close();
+		} catch (SQLException e) {
+			System.err.println(&quot;Could not close the database&quot;);
+		}
+	}
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

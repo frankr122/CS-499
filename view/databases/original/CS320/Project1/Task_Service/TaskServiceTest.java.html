@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskServiceTest.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../../index.html">Home</a><a href="../../../../../../software.html">Software Design</a><a href="../../../../../../algorithms.html">Algorithms</a><a href="../../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../../code-databases-original.html">Original code</a> &rsaquo; CS320/Project1/Task Service/TaskServiceTest.java</p>
+<h1>TaskServiceTest.java</h1>
+<p><a class="btn" href="../../../../../../code/databases/original/CS320/Project1/Task_Service/TaskServiceTest.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package task;
+
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+
+public class TaskServiceTest {
+	@Test
+	//tests adding task
+	public void testAddTask() {
+		TaskService service = new TaskService();
+		Task task = new Task(&quot;123&quot;, &quot;Test&quot;, &quot;Test Desc.&quot;);
+		service.addTask(task);
+		
+		assertNotNull(service.getTask(&quot;123&quot;));
+	}
+	//tests deleting task
+	@Test
+	public void testDeleteTask() {
+		TaskService service = new TaskService();
+		Task task = new Task(&quot;123&quot;, &quot;Test&quot;, &quot;Test Desc.&quot;);
+		service.addTask(task);
+		
+		service.deleteTask(&quot;123&quot;);
+		assertNull(service.getTask(&quot;123&quot;));
+	}
+	//test updating task name
+	@Test
+	public void testUpdateTaskName() {
+		TaskService service = new TaskService();
+		Task task = new Task(&quot;123&quot;, &quot;Test&quot;, &quot;Test Desc.&quot;);
+		service.addTask(task);
+		
+		service.updateTaskName(&quot;123&quot;, &quot;NewTest&quot;);
+		assertEquals(&quot;NewTest&quot;, service.getTask(&quot;123&quot;).getName());
+	}
+	//test updating task description
+	@Test
+	public void testUpdateTaskDescription() {
+		TaskService service = new TaskService();
+		Task task = new Task(&quot;123&quot;, &quot;Test&quot;, &quot;Test Desc. New&quot;);
+		service.addTask(task);
+		
+		service.updateTaskDescription(&quot;123&quot;, &quot;Test Desc. New&quot;);
+		assertEquals(&quot;Test Desc. New&quot;, service.getTask(&quot;123&quot;).getDescription());
+	}
+	//test duplicate ID&#x27;s
+	public void testDuplicateID() {
+		public void testUpdateTaskDescription() {
+			TaskService service = new TaskService();
+			Task task1 = new Task(&quot;123&quot;, &quot;Test1&quot;, &quot;Test Desc1&quot;);
+			Task task2 = new Task(&quot;123&quot;, &quot;Test2&quot;, &quot;Test Desc2&quot;);
+			
+			service.addTask(task1);
+			
+			assertThrows(IllegalArgumentException.class, () -&gt; {service.addTask(task2); });	
+	}
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

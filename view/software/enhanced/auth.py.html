@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>auth.py | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../index.html">Home</a><a href="../../../software.html" aria-current="page">Software Design</a><a href="../../../algorithms.html">Algorithms</a><a href="../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../software.html">Software Design and Engineering</a> &rsaquo; <a href="../../../code-software-enhanced.html">Enhanced code</a> &rsaquo; auth.py</p>
+<h1>auth.py</h1>
+<p><a class="btn" href="../../../code/software/enhanced/auth.py" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>&quot;&quot;&quot;Login and tokens.
+
+
+-Viewer role grants access to view the dashboard
+-Admin role (with admin password) grants a signed token for one hour, allowing for add,
+update, or delete controls when the server checks the server.
+&quot;&quot;&quot;
+import hmac
+import os
+
+from itsdangerous import BadSignature, URLSafeTimedSerializer
+
+TOKEN_MAX_AGE = 3600  # seconds (one hour)
+
+
+def _serializer():
+    key = os.environ.get(&quot;SECRET_KEY&quot;)
+    if not key or len(key) &lt; 32:
+        raise RuntimeError(&quot;Set SECRET_KEY to a random value of 32+ characters (see .env.example)&quot;)
+    return URLSafeTimedSerializer(key, salt=&quot;admin-login&quot;)
+
+
+def login(password):
+    &quot;&quot;&quot;Return a token if the password is right, otherwise None.&quot;&quot;&quot;
+    expected = os.environ.get(&quot;ADMIN_PASSWORD&quot;, &quot;&quot;)
+    if not expected or not isinstance(password, str):
+        return None
+    # Compare bytes so passwords with non-ASCII characters work too.
+    password_bytes = password.encode(&quot;utf-8&quot;)
+    expected_bytes = expected.encode(&quot;utf-8&quot;)
+    if hmac.compare_digest(password_bytes, expected_bytes):
+        return _serializer().dumps({&quot;role&quot;: &quot;admin&quot;})
+    return None
+
+
+def is_admin(token, max_age=TOKEN_MAX_AGE):
+    &quot;&quot;&quot;True only for a real, unexpired admin token.&quot;&quot;&quot;
+    if not token or not isinstance(token, str):
+        return False
+    try:
+        data = _serializer().loads(token, max_age=max_age)
+    except BadSignature:  # also covers expired tokens
+        return False
+    return isinstance(data, dict) and data.get(&quot;role&quot;) == &quot;admin&quot;
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

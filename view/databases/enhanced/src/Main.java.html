@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Main.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../index.html">Home</a><a href="../../../../software.html">Software Design</a><a href="../../../../algorithms.html">Algorithms</a><a href="../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../code-databases-enhanced.html">Enhanced code</a> &rsaquo; src/Main.java</p>
+<h1>Main.java</h1>
+<p><a class="btn" href="../../../../code/databases/enhanced/src/Main.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>import java.io.IOException;
+import java.sql.SQLException;
+import java.util.Scanner;
+
+import contact.Contact;
+import contact.ContactService;
+import database.Crypto;
+import database.Database;
+import security.User;
+
+//demo: connect, log in, add/get a contact
+//needs DB_KEY set (and ADMIN_PASSWORD the first time)
+public class Main {
+
+	public static void main(String[] args) {
+		Database db;
+		try {
+			db = new Database(&quot;cs320.db&quot;);
+		} catch (SQLException e) {
+			System.out.println(&quot;Could not connect to the database&quot;);
+			return;
+		}
+
+		try {
+			//backup every time the program starts
+			System.out.println(&quot;Backup saved: &quot; + db.backup(&quot;backups&quot;));
+			Crypto crypto = new Crypto(System.getenv(&quot;DB_KEY&quot;));
+
+			//first run: make the admin user
+			if (!db.hasUsers()) {
+				db.addUser(&quot;admin&quot;, System.getenv(&quot;ADMIN_PASSWORD&quot;), true);
+				System.out.println(&quot;Created the admin user&quot;);
+			}
+
+			Scanner in = new Scanner(System.in);
+			System.out.print(&quot;Username: &quot;);
+			String name = in.nextLine();
+			System.out.print(&quot;Password: &quot;);
+			User user = db.login(name, in.nextLine());
+			if (user == null) {
+				System.out.println(&quot;Login failed&quot;);
+				return;
+			}
+
+			ContactService contacts = new ContactService(db, crypto, user);
+			if (contacts.getContact(&quot;1&quot;) == null &amp;&amp; user.isAdmin()) {
+				contacts.addContact(new Contact(&quot;1&quot;, &quot;Jane&quot;, &quot;Doe&quot;, &quot;5551234567&quot;, &quot;1 Main St&quot;));
+			}
+			Contact c = contacts.getContact(&quot;1&quot;);
+			if (c != null) {
+				System.out.println(&quot;Contact 1: &quot; + c.getFirstName() + &quot; &quot; + c.getLastName());
+			}
+
+			System.out.println(&quot;Last 5 log entries:&quot;);
+			for (String entry : db.recentLog(5)) {
+				System.out.println(&quot;  &quot; + entry);
+			}
+		} catch (IOException | IllegalArgumentException | IllegalStateException | SecurityException e) {
+			System.out.println(&quot;Error: &quot; + e.getMessage());
+		} finally {
+			db.close();
+		}
+	}
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

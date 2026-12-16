@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>activity_data_grid.xml | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../../../../index.html">Home</a><a href="../../../../../../../../software.html">Software Design</a><a href="../../../../../../../../algorithms.html" aria-current="page">Algorithms</a><a href="../../../../../../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../../../../algorithms.html">Algorithms and Data Structures</a> &rsaquo; <a href="../../../../../../../../code-algorithms-original.html">Original code</a> &rsaquo; app/src/main/res/layout/activity_data_grid.xml</p>
+<h1>activity_data_grid.xml</h1>
+<p><a class="btn" href="../../../../../../../../code/algorithms/original/app/src/main/res/layout/activity_data_grid.xml" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;!--
+    Root is a FrameLayout so the Floating Action Button can sit on top
+    of the scrollable grid, anchored to the bottom-right corner.
+--&gt;
+&lt;FrameLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:background=&quot;@color/white&quot;&gt;
+
+    &lt;!-- Main content column --&gt;
+    &lt;LinearLayout
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;match_parent&quot;
+        android:orientation=&quot;vertical&quot;
+        android:padding=&quot;16dp&quot;&gt;
+
+        &lt;!-- Screen Title --&gt;
+        &lt;TextView
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:text=&quot;Inventory&quot;
+            android:textSize=&quot;24sp&quot;
+            android:textStyle=&quot;bold&quot;
+            android:textColor=&quot;@color/purple_700&quot;
+            android:layout_marginBottom=&quot;12dp&quot; /&gt;
+
+        &lt;!-- SMS Settings shortcut --&gt;
+        &lt;Button
+            android:id=&quot;@+id/sms_settings_button&quot;
+            android:layout_width=&quot;wrap_content&quot;
+            android:layout_height=&quot;36dp&quot;
+            android:text=&quot;SMS Settings&quot;
+            android:textSize=&quot;12sp&quot;
+            android:background=&quot;@color/teal_200&quot;
+            android:textColor=&quot;@color/dark_gray&quot;
+            android:layout_marginBottom=&quot;12dp&quot; /&gt;
+
+        &lt;!-- Column Headers --&gt;
+        &lt;LinearLayout
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:orientation=&quot;horizontal&quot;
+            android:background=&quot;@color/purple_700&quot;
+            android:padding=&quot;10dp&quot;
+            android:layout_marginBottom=&quot;2dp&quot;&gt;
+
+            &lt;TextView
+                android:layout_width=&quot;0dp&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:layout_weight=&quot;1.5&quot;
+                android:text=&quot;Item Name&quot;
+                android:textStyle=&quot;bold&quot;
+                android:textColor=&quot;@color/white&quot;
+                android:textSize=&quot;13sp&quot; /&gt;
+
+            &lt;!-- The − qty + Del columns share fixed space matching the buttons in each row --&gt;
+            &lt;TextView
+                android:layout_width=&quot;44dp&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:text=&quot;&quot;
+                android:textSize=&quot;13sp&quot; /&gt;
+
+            &lt;TextView
+                android:layout_width=&quot;40dp&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:text=&quot;Qty&quot;
+                android:textStyle=&quot;bold&quot;
+                android:textColor=&quot;@color/white&quot;
+                android:textSize=&quot;13sp&quot;
+                android:gravity=&quot;center&quot; /&gt;
+
+            &lt;TextView
+                android:layout_width=&quot;44dp&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:text=&quot;&quot;
+                android:textSize=&quot;13sp&quot; /&gt;
+
+            &lt;TextView
+                android:layout_width=&quot;48dp&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:text=&quot;Del&quot;
+                android:textStyle=&quot;bold&quot;
+                android:textColor=&quot;@color/white&quot;
+                android:textSize=&quot;13sp&quot;
+                android:gravity=&quot;center&quot; /&gt;
+        &lt;/LinearLayout&gt;
+
+        &lt;!-- Low stock legend --&gt;
+        &lt;TextView
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:text=&quot;⚠ Highlighted rows = low stock (≤ 5 units)&quot;
+            android:textSize=&quot;11sp&quot;
+            android:textColor=&quot;@color/dark_gray&quot;
+            android:background=&quot;@color/light_gray&quot;
+            android:paddingStart=&quot;10dp&quot;
+            android:paddingEnd=&quot;10dp&quot;
+            android:paddingTop=&quot;4dp&quot;
+            android:paddingBottom=&quot;4dp&quot;
+            android:layout_marginBottom=&quot;4dp&quot; /&gt;
+
+        &lt;!-- Scrollable grid — rows added dynamically by DataGridActivity --&gt;
+        &lt;ScrollView
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;0dp&quot;
+            android:layout_weight=&quot;1&quot;&gt;
+
+            &lt;LinearLayout
+                android:id=&quot;@+id/data_container&quot;
+                android:layout_width=&quot;match_parent&quot;
+                android:layout_height=&quot;wrap_content&quot;
+                android:orientation=&quot;vertical&quot; /&gt;
+
+        &lt;/ScrollView&gt;
+
+    &lt;/LinearLayout&gt;
+
+    &lt;!--
+        Floating Action Button — positioned bottom-right.
+        DataGridActivity finds this via android:id=&quot;@+id/fab_add_item&quot;.
+    --&gt;
+    &lt;TextView
+        android:id=&quot;@+id/fab_add_item&quot;
+        android:layout_width=&quot;56dp&quot;
+        android:layout_height=&quot;56dp&quot;
+        android:layout_gravity=&quot;bottom|end&quot;
+        android:layout_margin=&quot;24dp&quot;
+        android:text=&quot;+&quot;
+        android:textSize=&quot;28sp&quot;
+        android:textColor=&quot;@color/white&quot;
+        android:textStyle=&quot;bold&quot;
+        android:gravity=&quot;center&quot;
+        android:background=&quot;@color/purple_700&quot;
+        android:elevation=&quot;6dp&quot;
+        android:contentDescription=&quot;Add inventory item&quot; /&gt;
+
+&lt;/FrameLayout&gt;</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

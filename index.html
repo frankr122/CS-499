@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home | Rebekah Frank</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="software.html">Software Design</a><a href="algorithms.html">Algorithms</a><a href="databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<section class="hero">
+<h1>Rebekah Frank</h1>
+<p class="lead">Computer science student focused on security</p>
+</section>
+<section>
+<h2 class="sec">Professional Self-Assessment</h2>
+<p>My future goal is to find employment as a security analyst, and my direct plan after I finish this degree is to earn certifications like CompTIA Security+. I started out my program unsure of what field I wanted to work towards, just led by a general passion for technology. Taking on more courses, I learned more about the field and eventually decided on security analyst as I felt it suited me and my ambitions the best. This capstone gave me a better look back at my work and see how far I have come.</p>
+<h3>Collaboration</h3>
+<p>Although I have not had many opportunities to have collaboration in this program itself, I have had plenty of experience with it via my workplace. I work as a frontend team lead at a Walmart store, and collaboration is essential to getting through the day. In this program I have found instructor feedback extremely important to ensuring my work is as good as it can be, another good example of collaboration.</p>
+<h3>Communication</h3>
+<p>Throughout my program I had practice explaining technical work through plain language. Each artifact included a narrative and log that explained what was changed and why, so an outsider could get a better understanding about the project and follow along. In my real life, as a team lead, I also explain tasks and changes to my team clearly and effectively.</p>
+<h3>Data structures and algorithms</h3>
+<p>In my inventory app, I replaced the slow full-table queries with an index built from a HashMap, a trie, and a TreeSet. Each structure was carefully chosen to best fit the needs of the app and what it does most often. I opted for a TreeSet over a priority queue as item quantities are variable and change constantly. I also fixed the low-stock alert that missed items when they skipped past the limit.</p>
+<h3>Software engineering and databases</h3>
+<p>Converting my CS 340 dashboard from a notebook to a standalone app was a huge learning opportunity for me. It taught me to split code into modules for the database, login and validation, and to write tests for every part. Additionally, in my CS 320 services, I replaced the unsecure HashMaps with a SQLite database, used prepared statements and added a backup plus activity log. These projects demonstrated to me that good design and testing made changes less risky and more scalable.</p>
+<h3>Security</h3>
+<p>Security is the main focal point I wanted to focus on as it pertains to my desired outcome the most. I wanted it to be a key factor in each artifact. For example, I removed the hardcoded database password, added admin logins (with expiring tokens), blocked unsafe update and delete queries, encrypted private data, hashed passwords, and tested with SQL injection strings. Although I could not get to every security issue that I wanted to (like shared keys and passwords) I still feel I was able to provide solid groundwork on each artifact regardless.</p>
+<h3>How my artifacts fit together</h3>
+<p>All three artifacts show different parts of the same skill set. The dashboard shows off software design and secure coding in Python. The inventory app shows data structures and algorithms in Java on Android. And finally, the contact services demonstrate database work with encryption and access controls. Each one began as a previous course project that worked but were flawed, and every enhancement not only made them safer, but made them faster and more reliable.</p>
+
+<p><a class="btn" href="docs/Professional_Self_Assessment.docx" download>Download the self-assessment (Word)</a></p>
+</section>
+<section>
+<h2 class="sec">My artifacts</h2>
+<div class="cards">
+<a class="card" href="software.html"><strong>Software Design and Engineering</strong><span>CS 340 rescue dashboard</span><small>A rescue dashboard that began as a Jupyter notebook and became a secured standalone Dash app.</small></a>
+<a class="card" href="algorithms.html"><strong>Algorithms and Data Structures</strong><span>CS 360 inventory app</span><small>An Android inventory app that now uses a HashMap, a hand-written trie and a TreeSet for fast search, duplicate checks and low-stock alerts.</small></a>
+<a class="card" href="databases.html"><strong>Databases</strong><span>CS 320 services</span><small>Contact, task and appointment services that moved from HashMaps to an encrypted SQLite database with login, roles, backups and an activity log.</small></a>
+</div>
+
+</section>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

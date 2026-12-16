@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskService.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../../index.html">Home</a><a href="../../../../../../software.html">Software Design</a><a href="../../../../../../algorithms.html">Algorithms</a><a href="../../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../../code-databases-original.html">Original code</a> &rsaquo; CS320/Project1/Task Service/TaskService.java</p>
+<h1>TaskService.java</h1>
+<p><a class="btn" href="../../../../../../code/databases/original/CS320/Project1/Task_Service/TaskService.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package task;
+
+import java.util.HashMap;
+import java.util.Map;
+
+
+public class TaskService {
+	
+	private Map&lt;String, Task&gt; tasks = new HashMap&lt;&gt;();
+	
+	//Add task
+	public void addTask(Task task) {
+		if (tasks.containsKey(task.getID())) {
+			throw new IllegalArgumentException(&quot;Task ID already exists.&quot;)
+		}
+		tasks.put(task.getID(), task);
+	}
+	//Delete task
+	public void deleteTask(String taskID) {
+		tasks.remove(taskID);
+	}
+	//Update task name
+	public void updateTaskName(String taskID, String newName) {
+		Task task = tasks.get(taskID);
+		if (task != null) {
+			task.setName(newName);
+		}
+	}
+	//Update task description
+	public void updateTaskDescription(String taskID, String newDescription) {
+		Task task = tasks.get(taskID);
+		if (task != null) {
+			task.setDescription(newDescription);
+		}
+	}
+	//testing helper
+	public Task getTask(String taskID) { return tasks.get(taskID); }
+	}
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

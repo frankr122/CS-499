@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ContactService.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../index.html">Home</a><a href="../../../../../software.html">Software Design</a><a href="../../../../../algorithms.html">Algorithms</a><a href="../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../code-databases-enhanced.html">Enhanced code</a> &rsaquo; src/contact/ContactService.java</p>
+<h1>ContactService.java</h1>
+<p><a class="btn" href="../../../../../code/databases/enhanced/src/contact/ContactService.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package contact;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+import database.Crypto;
+import database.Database;
+import security.User;
+
+//stores contacts in the database instead of a HashMap
+public class ContactService {
+
+	private final Database db;
+	private final Crypto crypto;
+	private final User user;
+
+	public ContactService(Database db, Crypto crypto, User user) {
+		if (user == null) {
+			throw new IllegalArgumentException(&quot;Log in first&quot;);
+		}
+		this.db = db;
+		this.crypto = crypto;
+		this.user = user;
+	}
+
+	//only admins can add, update or delete
+	private void checkAdmin(String action, String id) {
+		if (!user.isAdmin()) {
+			db.log(user.getUsername(), action, id, &quot;DENIED&quot;);
+			throw new SecurityException(&quot;You do not have permission to do that&quot;);
+		}
+	}
+
+	//adds new contact to the database
+	public void addContact(Contact contact) {
+		String id = contact.getContactID();
+		checkAdmin(&quot;ADD_CONTACT&quot;, id);
+		//checks if id exists
+		if (read(id) != null) {
+			db.log(user.getUsername(), &quot;ADD_CONTACT&quot;, id, &quot;FAILED&quot;);
+			throw new IllegalArgumentException(&quot;Contact Id already exists&quot;);
+		}
+		String sql = &quot;INSERT INTO contacts (contact_id, first_name, last_name, phone, address) VALUES (?, ?, ?, ?, ?)&quot;;
+		try (PreparedStatement ps = db.getConnection().prepareStatement(sql)) {
+			ps.setString(1, id);
+			ps.setString(2, crypto.encrypt(contact.getFirstName()));
+			ps.setString(3, crypto.encrypt(contact.getLastName()));
+			ps.setString(4, crypto.encrypt(contact.getPhoneNumber()));
+			ps.setString(5, crypto.encrypt(contact.getAddress()));
+			ps.executeUpdate();
+		} catch (SQLException e) {
+			throw new IllegalStateException(&quot;Database error&quot;, e);
+		}
+		db.log(user.getUsername(), &quot;ADD_CONTACT&quot;, id, &quot;OK&quot;);
+	}
+
+	//deletes contact
+	public void deleteContact(String contactId) {
+		checkAdmin(&quot;DELETE_CONTACT&quot;, contactId);
+		if (read(contactId) == null) {
+			db.log(user.getUsername(), &quot;DELETE_CONTACT&quot;, contactId, &quot;FAILED&quot;);
+			throw new IllegalArgumentException(&quot;Contact Id not found&quot;);
+		}
+		try (PreparedStatement ps = db.getConnection().prepareStatement(&quot;DELETE FROM contacts WHERE contact_id = ?&quot;)) {
+			ps.setString(1, contactId);
+			ps.executeUpdate();
+		} catch (SQLException e) {
+			throw new IllegalStateException(&quot;Database error&quot;, e);
+		}
+		db.log(user.getUsername(), &quot;DELETE_CONTACT&quot;, contactId, &quot;OK&quot;);
+	}
+
+	//the update methods load the contact, change it (so the new value is
+	//validated), then save the whole row
+	public void updateFirstName(String contactId, String firstName) {
+		Contact contact = loadForUpdate(contactId);
+		contact.setFirstName(firstName);
+		save(contact);
+	}
+
+	public void updateLastName(String contactId, String lastName) {
+		Contact contact = loadForUpdate(contactId);
+		contact.setLastName(lastName);
+		save(contact);
+	}
+
+	public void updatePhoneNumber(String contactId, String phoneNumber) {
+		Contact contact = loadForUpdate(contactId);
+		contact.setPhoneNumber(phoneNumber);
+		save(contact);
+	}
+
+	public void updateAddress(String contactId, String address) {
+		Contact contact = loadForUpdate(contactId);
+		contact.setAddress(address);
+		save(contact);
+	}
+
+	//checks permission and that the id exists, then loads the contact
+	private Contact loadForUpdate(String contactId) {
+		checkAdmin(&quot;UPDATE_CONTACT&quot;, contactId);
+		Contact contact = read(contactId);
+		if (contact == null) {
+			db.log(user.getUsername(), &quot;UPDATE_CONTACT&quot;, contactId, &quot;FAILED&quot;);
+			throw new IllegalArgumentException(&quot;Contact Id not found&quot;);
+		}
+		return contact;
+	}
+
+	private void save(Contact contact) {
+		String sql = &quot;UPDATE contacts SET first_name = ?, last_name = ?, phone = ?, address = ? WHERE contact_id = ?&quot;;
+		try (PreparedStatement ps = db.getConnection().prepareStatement(sql)) {
+			ps.setString(1, crypto.encrypt(contact.getFirstName()));
+			ps.setString(2, crypto.encrypt(contact.getLastName()));
+			ps.setString(3, crypto.encrypt(contact.getPhoneNumber()));
+			ps.setString(4, crypto.encrypt(contact.getAddress()));
+			ps.setString(5, contact.getContactID());
+			ps.executeUpdate();
+		} catch (SQLException e) {
+			throw new IllegalStateException(&quot;Database error&quot;, e);
+		}
+		db.log(user.getUsername(), &quot;UPDATE_CONTACT&quot;, contact.getContactID(), &quot;OK&quot;);
+	}
+
+	//returns the contact, or null if not found
+	public Contact getContact(String contactId) {
+		Contact contact = read(contactId);
+		db.log(user.getUsername(), &quot;GET_CONTACT&quot;, contactId, contact == null ? &quot;FAILED&quot; : &quot;OK&quot;);
+		return contact;
+	}
+
+	//reads and decrypts one contact (no logging)
+	private Contact read(String contactId) {
+		String sql = &quot;SELECT first_name, last_name, phone, address FROM contacts WHERE contact_id = ?&quot;;
+		try (PreparedStatement ps = db.getConnection().prepareStatement(sql)) {
+			ps.setString(1, contactId);
+			ResultSet rs = ps.executeQuery();
+			if (!rs.next()) {
+				return null;
+			}
+			return new Contact(contactId, crypto.decrypt(rs.getString(1)), crypto.decrypt(rs.getString(2)),
+					crypto.decrypt(rs.getString(3)), crypto.decrypt(rs.getString(4)));
+		} catch (SQLException e) {
+			throw new IllegalStateException(&quot;Database error&quot;, e);
+		}
+	}
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

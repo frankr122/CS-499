@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>conftest.py | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../index.html">Home</a><a href="../../../../software.html" aria-current="page">Software Design</a><a href="../../../../algorithms.html">Algorithms</a><a href="../../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../software.html">Software Design and Engineering</a> &rsaquo; <a href="../../../../code-software-enhanced.html">Enhanced code</a> &rsaquo; tests/conftest.py</p>
+<h1>conftest.py</h1>
+<p><a class="btn" href="../../../../code/software/enhanced/tests/conftest.py" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>import os
+import sys
+
+import mongomock
+import pytest
+
+# set test settings before the code under test reads them
+os.environ[&quot;SECRET_KEY&quot;] = &quot;t&quot; * 40
+os.environ[&quot;ADMIN_PASSWORD&quot;] = &quot;test-admin-password&quot;
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from CRUD_Python_Module import AnimalShelter
+
+
+def sample_animals():
+    &quot;&quot;&quot;A few made-up animals made like the original collection&quot;&quot;&quot;
+    breeds = [&quot;Labrador Retriever Mix&quot;, &quot;German Shepherd&quot;, &quot;Bloodhound&quot;, &quot;Pit Bull Mix&quot;, &quot;Chihuahua&quot;]
+    return [{
+        &quot;rec_num&quot;: i, &quot;animal_id&quot;: f&quot;A{700000 + i}&quot;, &quot;animal_type&quot;: &quot;Dog&quot;,
+        &quot;breed&quot;: breeds[i % len(breeds)], &quot;color&quot;: &quot;Brown&quot;, &quot;name&quot;: f&quot;Dog{i}&quot;,
+        &quot;sex_upon_outcome&quot;: &quot;Intact Male&quot;, &quot;age_upon_outcome_in_weeks&quot;: 52.0,
+        &quot;location_lat&quot;: 30.75, &quot;location_long&quot;: -97.48,
+    } for i in range(1, 11)]
+
+
+@pytest.fixture
+def collection():
+    col = mongomock.MongoClient().db.animals
+    col.insert_many(sample_animals())
+    return col
+
+
+@pytest.fixture
+def shelter(collection):
+    return AnimalShelter(collection=collection)
+
+
+GOOD_FORM = {
+    &quot;animal_id&quot;: &quot;A999&quot;, &quot;animal_type&quot;: &quot;Dog&quot;, &quot;breed&quot;: &quot;Beagle&quot;, &quot;color&quot;: &quot;Tan&quot;,
+    &quot;name&quot;: &quot;Rex&quot;, &quot;sex_upon_outcome&quot;: &quot;Unknown&quot;,
+    &quot;age_upon_outcome_in_weeks&quot;: &quot;20&quot;, &quot;location_lat&quot;: &quot;30.5&quot;, &quot;location_long&quot;: &quot;-97.5&quot;,
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

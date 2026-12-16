@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../index.html">Home</a><a href="../../../../../software.html">Software Design</a><a href="../../../../../algorithms.html">Algorithms</a><a href="../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../code-databases-enhanced.html">Enhanced code</a> &rsaquo; src/contact/Contact.java</p>
+<h1>Contact.java</h1>
+<p><a class="btn" href="../../../../../code/databases/enhanced/src/contact/Contact.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package contact;
+
+public class Contact {
+
+	//contactID can not be changed once set
+	private final String contactID;
+
+	//updatable contact fields
+	private String firstName;
+	private String lastName;
+	private String phoneNumber;
+	private String address;
+
+	//checks if phone number is only digits
+	public boolean onlyDigits(String phone){
+		for (int i = 0; i &lt; phone.length(); i++) {
+			if(!Character.isDigit(phone.charAt(i))) {
+				return false;
+			}
+		}
+		return true;
+	}
+	//contact constructor
+	public Contact(String contactID, String firstName, String lastName, String phoneNumber, String address) {
+
+		//validates contact id (not null, 10 characters or less)
+		if (contactID == null || contactID.length() &gt; 10) {
+			throw new IllegalArgumentException(&quot;Invalid Contact ID&quot;);
+		}
+		//validates first name (not null, 10 characters or less)
+		if (firstName == null || firstName.length() &gt; 10) {
+			throw new IllegalArgumentException(&quot;Invalid First Name&quot;);
+		}
+		//validates last name (not null, 10 characters or less)
+		if (lastName == null || lastName.length() &gt; 10) {
+			throw new IllegalArgumentException(&quot;Invalid Last Name&quot;);
+		}
+		//validates phone number (10 digits, numbers only)
+		if (phoneNumber == null || phoneNumber.length() != 10 || !onlyDigits(phoneNumber)) {
+			throw new IllegalArgumentException(&quot;Invalid phone number&quot;);
+		}
+		//validates address (not null, 30 characters or less)
+		if (address == null || address.length() &gt; 30) {
+			throw new IllegalArgumentException(&quot;Invalid address&quot;);
+		}
+		//value assignment after passing validation
+		this.contactID = contactID;
+		this.firstName = firstName;
+		this.lastName = lastName;
+		this.phoneNumber = phoneNumber;
+		this.address = address;
+	}
+
+	//returns contactid
+	public String getContactID() {
+		return contactID;
+	}
+	//returns first name
+	public String getFirstName() {
+		return firstName;
+	}
+	//returns last name
+	public String getLastName() {
+		return lastName;
+	}
+	//returns phone number
+	public String getPhoneNumber() {
+		return phoneNumber;
+	}
+	//returns address
+	public String getAddress() {
+		return address;
+	}
+	//sets first name after validation
+	public void setFirstName(String firstName) {
+		if (firstName == null || firstName.length() &gt; 10) {
+			throw new IllegalArgumentException(&quot;Invalid First Name&quot;);
+		}
+		this.firstName = firstName;
+	}
+	//sets last name after validation
+	public void setLastName(String lastName) {
+		if (lastName == null || lastName.length() &gt; 10) {
+			throw new IllegalArgumentException(&quot;Invalid Last Name&quot;);
+		}
+		this.lastName = lastName;
+	}
+	//sets phone number after validation
+	public void setPhoneNumber(String phoneNumber) {
+		if (phoneNumber == null || phoneNumber.length() != 10 || !onlyDigits(phoneNumber)) {
+			throw new IllegalArgumentException(&quot;Invalid phone number&quot;);
+		}
+		this.phoneNumber = phoneNumber;
+	}
+	//sets address after validation
+	public void setAddress(String address) {
+		if (address == null || address.length() &gt; 30) {
+			throw new IllegalArgumentException(&quot;Invalid address&quot;);
+		}
+		this.address = address;
+	}
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

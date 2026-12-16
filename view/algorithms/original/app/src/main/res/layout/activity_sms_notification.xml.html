@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>activity_sms_notification.xml | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../../../../index.html">Home</a><a href="../../../../../../../../software.html">Software Design</a><a href="../../../../../../../../algorithms.html" aria-current="page">Algorithms</a><a href="../../../../../../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../../../../algorithms.html">Algorithms and Data Structures</a> &rsaquo; <a href="../../../../../../../../code-algorithms-original.html">Original code</a> &rsaquo; app/src/main/res/layout/activity_sms_notification.xml</p>
+<h1>activity_sms_notification.xml</h1>
+<p><a class="btn" href="../../../../../../../../code/algorithms/original/app/src/main/res/layout/activity_sms_notification.xml" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;LinearLayout xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;
+    android:layout_width=&quot;match_parent&quot;
+    android:layout_height=&quot;match_parent&quot;
+    android:orientation=&quot;vertical&quot;
+    android:padding=&quot;24dp&quot;
+    android:gravity=&quot;center_vertical&quot;
+    android:background=&quot;@color/white&quot;&gt;
+
+    &lt;!-- Title --&gt;
+    &lt;TextView
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:text=&quot;SMS Notifications&quot;
+        android:textSize=&quot;28sp&quot;
+        android:textStyle=&quot;bold&quot;
+        android:textColor=&quot;@color/purple_700&quot;
+        android:gravity=&quot;center&quot;
+        android:layout_marginBottom=&quot;24dp&quot; /&gt;
+
+    &lt;!-- Description --&gt;
+    &lt;TextView
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:text=&quot;This app would like to send you SMS notifications about:&quot;
+        android:textSize=&quot;16sp&quot;
+        android:textColor=&quot;@color/dark_gray&quot;
+        android:gravity=&quot;center&quot;
+        android:layout_marginBottom=&quot;16dp&quot; /&gt;
+
+    &lt;!-- Notification Types List --&gt;
+    &lt;LinearLayout
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:orientation=&quot;vertical&quot;
+        android:background=&quot;@color/light_gray&quot;
+        android:padding=&quot;16dp&quot;
+        android:layout_marginBottom=&quot;32dp&quot;&gt;
+
+        &lt;TextView
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:text=&quot;• Low inventory alerts&quot;
+            android:textSize=&quot;14sp&quot;
+            android:textColor=&quot;@color/dark_gray&quot;
+            android:layout_marginBottom=&quot;8dp&quot; /&gt;
+
+        &lt;TextView
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:text=&quot;• Upcoming event reminders&quot;
+            android:textSize=&quot;14sp&quot;
+            android:textColor=&quot;@color/dark_gray&quot;
+            android:layout_marginBottom=&quot;8dp&quot; /&gt;
+
+        &lt;TextView
+            android:layout_width=&quot;match_parent&quot;
+            android:layout_height=&quot;wrap_content&quot;
+            android:text=&quot;• Goal progress updates&quot;
+            android:textSize=&quot;14sp&quot;
+            android:textColor=&quot;@color/dark_gray&quot; /&gt;
+
+    &lt;/LinearLayout&gt;
+
+    &lt;!-- Permission Status --&gt;
+    &lt;TextView
+        android:id=&quot;@+id/permission_status&quot;
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;wrap_content&quot;
+        android:text=&quot;Permission Status: Not Requested&quot;
+        android:textSize=&quot;14sp&quot;
+        android:textColor=&quot;@color/teal_200&quot;
+        android:gravity=&quot;center&quot;
+        android:layout_marginBottom=&quot;32dp&quot; /&gt;
+
+    &lt;!-- Request Permission Button --&gt;
+    &lt;Button
+        android:id=&quot;@+id/request_permission_button&quot;
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;48dp&quot;
+        android:text=&quot;Allow SMS Notifications&quot;
+        android:textSize=&quot;16sp&quot;
+        android:textStyle=&quot;bold&quot;
+        android:background=&quot;@color/purple_700&quot;
+        android:textColor=&quot;@color/white&quot;
+        android:layout_marginBottom=&quot;16dp&quot; /&gt;
+
+    &lt;!-- Deny/Skip Button --&gt;
+    &lt;Button
+        android:id=&quot;@+id/deny_permission_button&quot;
+        android:layout_width=&quot;match_parent&quot;
+        android:layout_height=&quot;48dp&quot;
+        android:text=&quot;Continue Without Notifications&quot;
+        android:textSize=&quot;16sp&quot;
+        android:background=&quot;@color/light_gray&quot;
+        android:textColor=&quot;@color/dark_gray&quot; /&gt;
+
+&lt;/LinearLayout&gt;
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

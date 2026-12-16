@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build.gradle | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../index.html">Home</a><a href="../../../../software.html">Software Design</a><a href="../../../../algorithms.html" aria-current="page">Algorithms</a><a href="../../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../algorithms.html">Algorithms and Data Structures</a> &rsaquo; <a href="../../../../code-algorithms-original.html">Original code</a> &rsaquo; app/build.gradle</p>
+<h1>build.gradle</h1>
+<p><a class="btn" href="../../../../code/algorithms/original/app/build.gradle" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>plugins {
+    alias(libs.plugins.android.application)
+}
+
+android {
+    namespace &#x27;com.example.project_3&#x27;
+    compileSdk {
+        version = release(36) {
+            minorApiLevel = 1
+        }
+    }
+
+    defaultConfig {
+        applicationId &quot;com.example.project_2&quot;
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName &quot;1.0&quot;
+
+        testInstrumentationRunner &quot;androidx.test.runner.AndroidJUnitRunner&quot;
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile(&#x27;proguard-android-optimize.txt&#x27;), &#x27;proguard-rules.pro&#x27;
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation libs.appcompat
+    implementation libs.material
+    testImplementation libs.junit
+    androidTestImplementation libs.espresso.core
+    androidTestImplementation libs.ext.junit
+}</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

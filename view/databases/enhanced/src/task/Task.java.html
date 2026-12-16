@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../index.html">Home</a><a href="../../../../../software.html">Software Design</a><a href="../../../../../algorithms.html">Algorithms</a><a href="../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../code-databases-enhanced.html">Enhanced code</a> &rsaquo; src/task/Task.java</p>
+<h1>Task.java</h1>
+<p><a class="btn" href="../../../../../code/databases/enhanced/src/task/Task.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package task;
+
+public class Task {
+	private final String taskID;
+	private String name;
+	private String description;
+
+	public Task(String taskID, String name, String description) {
+		//checks validity
+		if ((taskID == null) || taskID.length() &gt; 10) {
+			throw new IllegalArgumentException(&quot;Invalid task ID&quot;);
+		}
+		if ((name == null) || name.length() &gt; 20) {
+			throw new IllegalArgumentException(&quot;Invalid name&quot;);
+		}
+		if ((description == null) || description.length() &gt; 50) {
+			throw new IllegalArgumentException(&quot;Invalid description&quot;);
+		}
+		this.taskID = taskID;
+		this.name = name;
+		this.description = description;
+	}
+	//getters
+	public String getID() { return taskID;}
+
+	public String getName() { return name;}
+
+	public String getDescription() { return description;}
+
+	//setters
+	public void setName(String name) {
+		if ((name == null) || name.length() &gt; 20) {
+			throw new IllegalArgumentException(&quot;Invalid name&quot;);
+		}
+		this.name = name;
+	}
+	public void setDescription(String description) {
+		if ((description == null) || description.length() &gt; 50) {
+			throw new IllegalArgumentException(&quot;Invalid description&quot;);
+		}
+		this.description = description;
+	}
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

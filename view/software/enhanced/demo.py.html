@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>demo.py | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../index.html">Home</a><a href="../../../software.html" aria-current="page">Software Design</a><a href="../../../algorithms.html">Algorithms</a><a href="../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../software.html">Software Design and Engineering</a> &rsaquo; <a href="../../../code-software-enhanced.html">Enhanced code</a> &rsaquo; demo.py</p>
+<h1>demo.py</h1>
+<p><a class="btn" href="../../../code/software/enhanced/demo.py" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>&quot;&quot;&quot;Mock-up Database
+
+Mongomock database for testing without MongoDB implementation.
+&quot;&quot;&quot;
+import os
+
+import mongomock
+
+from CRUD_Python_Module import AnimalShelter
+from app import make_app
+
+
+DEMO_ANIMALS = [
+    {&quot;rec_num&quot;: 1, &quot;animal_id&quot;: &quot;D001&quot;, &quot;animal_type&quot;: &quot;Dog&quot;, &quot;breed&quot;: &quot;Labrador Retriever Mix&quot;,
+     &quot;color&quot;: &quot;Black&quot;, &quot;name&quot;: &quot;Buddy&quot;, &quot;sex_upon_outcome&quot;: &quot;Neutered Male&quot;,
+     &quot;age_upon_outcome_in_weeks&quot;: 52, &quot;location_lat&quot;: 30.75, &quot;location_long&quot;: -97.48,
+     &quot;age_upon_outcome&quot;: &quot;1 year&quot;, &quot;date_of_birth&quot;: &quot;2024-01-01&quot;, &quot;datetime&quot;: &quot;2025-01-01&quot;,
+     &quot;monthyear&quot;: &quot;2025-01&quot;, &quot;outcome_subtype&quot;: &quot;Partner&quot;, &quot;outcome_type&quot;: &quot;Transfer&quot;},
+    {&quot;rec_num&quot;: 2, &quot;animal_id&quot;: &quot;D002&quot;, &quot;animal_type&quot;: &quot;Dog&quot;, &quot;breed&quot;: &quot;Newfoundland Mix&quot;,
+     &quot;color&quot;: &quot;Brown&quot;, &quot;name&quot;: &quot;Max&quot;, &quot;sex_upon_outcome&quot;: &quot;Intact Male&quot;,
+     &quot;age_upon_outcome_in_weeks&quot;: 60, &quot;location_lat&quot;: 30.76, &quot;location_long&quot;: -97.47,
+     &quot;age_upon_outcome&quot;: &quot;1 year&quot;, &quot;date_of_birth&quot;: &quot;2023-11-01&quot;, &quot;datetime&quot;: &quot;2025-02-01&quot;,
+     &quot;monthyear&quot;: &quot;2025-02&quot;, &quot;outcome_subtype&quot;: &quot;Foster&quot;, &quot;outcome_type&quot;: &quot;Adoption&quot;},
+    {&quot;rec_num&quot;: 3, &quot;animal_id&quot;: &quot;D003&quot;, &quot;animal_type&quot;: &quot;Dog&quot;, &quot;breed&quot;: &quot;Chesapeake Bay Retriever Mix&quot;,
+     &quot;color&quot;: &quot;Brown&quot;, &quot;name&quot;: &quot;Rex&quot;, &quot;sex_upon_outcome&quot;: &quot;Neutered Male&quot;,
+     &quot;age_upon_outcome_in_weeks&quot;: 72, &quot;location_lat&quot;: 30.74, &quot;location_long&quot;: -97.49,
+     &quot;age_upon_outcome&quot;: &quot;1 year&quot;, &quot;date_of_birth&quot;: &quot;2023-08-01&quot;, &quot;datetime&quot;: &quot;2025-03-01&quot;,
+     &quot;monthyear&quot;: &quot;2025-03&quot;, &quot;outcome_subtype&quot;: &quot;Partner&quot;, &quot;outcome_type&quot;: &quot;Transfer&quot;},
+    {&quot;rec_num&quot;: 4, &quot;animal_id&quot;: &quot;D004&quot;, &quot;animal_type&quot;: &quot;Dog&quot;, &quot;breed&quot;: &quot;German Shepherd Mix&quot;,
+     &quot;color&quot;: &quot;Black/Tan&quot;, &quot;name&quot;: &quot;Rocky&quot;, &quot;sex_upon_outcome&quot;: &quot;Neutered Male&quot;,
+     &quot;age_upon_outcome_in_weeks&quot;: 48, &quot;location_lat&quot;: 30.73, &quot;location_long&quot;: -97.46,
+     &quot;age_upon_outcome&quot;: &quot;11 months&quot;, &quot;date_of_birth&quot;: &quot;2024-02-01&quot;, &quot;datetime&quot;: &quot;2025-04-01&quot;,
+     &quot;monthyear&quot;: &quot;2025-04&quot;, &quot;outcome_subtype&quot;: &quot;Foster&quot;, &quot;outcome_type&quot;: &quot;Adoption&quot;},
+    {&quot;rec_num&quot;: 5, &quot;animal_id&quot;: &quot;D005&quot;, &quot;animal_type&quot;: &quot;Dog&quot;, &quot;breed&quot;: &quot;Siberian Husky Mix&quot;,
+     &quot;color&quot;: &quot;Gray&quot;, &quot;name&quot;: &quot;Luna&quot;, &quot;sex_upon_outcome&quot;: &quot;Spayed Female&quot;,
+     &quot;age_upon_outcome_in_weeks&quot;: 80, &quot;location_lat&quot;: 30.77, &quot;location_long&quot;: -97.45,
+     &quot;age_upon_outcome&quot;: &quot;1 year&quot;, &quot;date_of_birth&quot;: &quot;2023-06-01&quot;, &quot;datetime&quot;: &quot;2025-05-01&quot;,
+     &quot;monthyear&quot;: &quot;2025-05&quot;, &quot;outcome_subtype&quot;: &quot;Partner&quot;, &quot;outcome_type&quot;: &quot;Transfer&quot;},
+    {&quot;rec_num&quot;: 6, &quot;animal_id&quot;: &quot;D006&quot;, &quot;animal_type&quot;: &quot;Dog&quot;, &quot;breed&quot;: &quot;Alaskan Malamute Mix&quot;,
+     &quot;color&quot;: &quot;White&quot;, &quot;name&quot;: &quot;Bear&quot;, &quot;sex_upon_outcome&quot;: &quot;Intact Male&quot;,
+     &quot;age_upon_outcome_in_weeks&quot;: 68, &quot;location_lat&quot;: 30.72, &quot;location_long&quot;: -97.44,
+     &quot;age_upon_outcome&quot;: &quot;1 year&quot;, &quot;date_of_birth&quot;: &quot;2023-09-01&quot;, &quot;datetime&quot;: &quot;2025-06-01&quot;,
+     &quot;monthyear&quot;: &quot;2025-06&quot;, &quot;outcome_subtype&quot;: &quot;Foster&quot;, &quot;outcome_type&quot;: &quot;Adoption&quot;},
+    {&quot;rec_num&quot;: 7, &quot;animal_id&quot;: &quot;D007&quot;, &quot;animal_type&quot;: &quot;Dog&quot;, &quot;breed&quot;: &quot;Bloodhound Mix&quot;,
+     &quot;color&quot;: &quot;Brown&quot;, &quot;name&quot;: &quot;Duke&quot;, &quot;sex_upon_outcome&quot;: &quot;Neutered Male&quot;,
+     &quot;age_upon_outcome_in_weeks&quot;: 56, &quot;location_lat&quot;: 30.71, &quot;location_long&quot;: -97.43,
+     &quot;age_upon_outcome&quot;: &quot;1 year&quot;, &quot;date_of_birth&quot;: &quot;2023-12-01&quot;, &quot;datetime&quot;: &quot;2025-07-01&quot;,
+     &quot;monthyear&quot;: &quot;2025-07&quot;, &quot;outcome_subtype&quot;: &quot;Partner&quot;, &quot;outcome_type&quot;: &quot;Transfer&quot;},
+    {&quot;rec_num&quot;: 8, &quot;animal_id&quot;: &quot;D008&quot;, &quot;animal_type&quot;: &quot;Dog&quot;, &quot;breed&quot;: &quot;Bluetick Coonhound Mix&quot;,
+     &quot;color&quot;: &quot;Black/White&quot;, &quot;name&quot;: &quot;Molly&quot;, &quot;sex_upon_outcome&quot;: &quot;Spayed Female&quot;,
+     &quot;age_upon_outcome_in_weeks&quot;: 64, &quot;location_lat&quot;: 30.70, &quot;location_long&quot;: -97.42,
+     &quot;age_upon_outcome&quot;: &quot;1 year&quot;, &quot;date_of_birth&quot;: &quot;2023-10-01&quot;, &quot;datetime&quot;: &quot;2025-08-01&quot;,
+     &quot;monthyear&quot;: &quot;2025-08&quot;, &quot;outcome_subtype&quot;: &quot;Foster&quot;, &quot;outcome_type&quot;: &quot;Adoption&quot;},
+    {&quot;rec_num&quot;: 9, &quot;animal_id&quot;: &quot;D009&quot;, &quot;animal_type&quot;: &quot;Dog&quot;, &quot;breed&quot;: &quot;Black and Tan Coonhound Mix&quot;,
+     &quot;color&quot;: &quot;Black/Tan&quot;, &quot;name&quot;: &quot;Sadie&quot;, &quot;sex_upon_outcome&quot;: &quot;Spayed Female&quot;,
+     &quot;age_upon_outcome_in_weeks&quot;: 44, &quot;location_lat&quot;: 30.69, &quot;location_long&quot;: -97.41,
+     &quot;age_upon_outcome&quot;: &quot;10 months&quot;, &quot;date_of_birth&quot;: &quot;2024-01-01&quot;, &quot;datetime&quot;: &quot;2025-09-01&quot;,
+     &quot;monthyear&quot;: &quot;2025-09&quot;, &quot;outcome_subtype&quot;: &quot;Partner&quot;, &quot;outcome_type&quot;: &quot;Transfer&quot;},
+    {&quot;rec_num&quot;: 10, &quot;animal_id&quot;: &quot;D010&quot;, &quot;animal_type&quot;: &quot;Dog&quot;, &quot;breed&quot;: &quot;Beagle Mix&quot;,
+     &quot;color&quot;: &quot;Tri-color&quot;, &quot;name&quot;: &quot;Coco&quot;, &quot;sex_upon_outcome&quot;: &quot;Spayed Female&quot;,
+     &quot;age_upon_outcome_in_weeks&quot;: 40, &quot;location_lat&quot;: 30.78, &quot;location_long&quot;: -97.40,
+     &quot;age_upon_outcome&quot;: &quot;9 months&quot;, &quot;date_of_birth&quot;: &quot;2024-03-01&quot;, &quot;datetime&quot;: &quot;2025-10-01&quot;,
+     &quot;monthyear&quot;: &quot;2025-10&quot;, &quot;outcome_subtype&quot;: &quot;Foster&quot;, &quot;outcome_type&quot;: &quot;Adoption&quot;},
+    {&quot;rec_num&quot;: 11, &quot;animal_id&quot;: &quot;D011&quot;, &quot;animal_type&quot;: &quot;Dog&quot;, &quot;breed&quot;: &quot;Chihuahua Mix&quot;,
+     &quot;color&quot;: &quot;Tan&quot;, &quot;name&quot;: &quot;Penny&quot;, &quot;sex_upon_outcome&quot;: &quot;Spayed Female&quot;,
+     &quot;age_upon_outcome_in_weeks&quot;: 36, &quot;location_lat&quot;: 30.79, &quot;location_long&quot;: -97.39,
+     &quot;age_upon_outcome&quot;: &quot;8 months&quot;, &quot;date_of_birth&quot;: &quot;2024-04-01&quot;, &quot;datetime&quot;: &quot;2025-11-01&quot;,
+     &quot;monthyear&quot;: &quot;2025-11&quot;, &quot;outcome_subtype&quot;: &quot;Foster&quot;, &quot;outcome_type&quot;: &quot;Adoption&quot;},
+    {&quot;rec_num&quot;: 12, &quot;animal_id&quot;: &quot;D012&quot;, &quot;animal_type&quot;: &quot;Dog&quot;, &quot;breed&quot;: &quot;Pit Bull Mix&quot;,
+     &quot;color&quot;: &quot;White/Brown&quot;, &quot;name&quot;: &quot;Sam&quot;, &quot;sex_upon_outcome&quot;: &quot;Neutered Male&quot;,
+     &quot;age_upon_outcome_in_weeks&quot;: 88, &quot;location_lat&quot;: 30.80, &quot;location_long&quot;: -97.38,
+     &quot;age_upon_outcome&quot;: &quot;1 year&quot;, &quot;date_of_birth&quot;: &quot;2023-04-01&quot;, &quot;datetime&quot;: &quot;2025-12-01&quot;,
+     &quot;monthyear&quot;: &quot;2025-12&quot;, &quot;outcome_subtype&quot;: &quot;Partner&quot;, &quot;outcome_type&quot;: &quot;Transfer&quot;},
+]
+
+
+def make_demo_app():
+    client = mongomock.MongoClient()
+    collection = client.demo.animals
+    collection.insert_many(DEMO_ANIMALS)
+
+    os.environ.setdefault(&quot;SECRET_KEY&quot;, &quot;demo-secret-key-12345678901234567890&quot;)
+    os.environ.setdefault(&quot;ADMIN_PASSWORD&quot;, &quot;demo123&quot;)
+
+    shelter = AnimalShelter(collection=collection)
+    return make_app(shelter)
+
+
+if __name__ == &quot;__main__&quot;:
+    app = make_demo_app()
+    print(&quot;Demo database loaded with 12 sample animals.&quot;)
+    print(&quot;Admin password: demo123&quot;)
+    print(&quot;Open http://127.0.0.1:8050 in your browser.&quot;)
+    app.run(debug=False)
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

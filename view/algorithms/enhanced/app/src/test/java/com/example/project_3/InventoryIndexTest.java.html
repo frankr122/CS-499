@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InventoryIndexTest.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../../../../../../index.html">Home</a><a href="../../../../../../../../../../software.html">Software Design</a><a href="../../../../../../../../../../algorithms.html" aria-current="page">Algorithms</a><a href="../../../../../../../../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../../../../../../algorithms.html">Algorithms and Data Structures</a> &rsaquo; <a href="../../../../../../../../../../code-algorithms-enhanced.html">Enhanced code</a> &rsaquo; app/src/test/java/com/example/project_3/InventoryIndexTest.java</p>
+<h1>InventoryIndexTest.java</h1>
+<p><a class="btn" href="../../../../../../../../../../code/algorithms/enhanced/app/src/test/java/com/example/project_3/InventoryIndexTest.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package com.example.project_3;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.Before;
+import org.junit.Test;
+
+/** Unit tests for InventoryIndex using an in-memory fake of the database. */
+public class InventoryIndexTest {
+
+    /** Stand-in for SQLite: records every call so tests can check persistence order. */
+    private static final class FakeStore implements InventoryIndex.Store {
+        final Map&lt;Long, InventoryItem&gt; rows = new LinkedHashMap&lt;&gt;();
+        long nextId = 1;
+        boolean failInsert;
+        boolean failUpdate;
+
+        void seed(String name, int qty) {
+            rows.put(nextId, new InventoryItem(nextId, name, qty));
+            nextId++;
+        }
+
+        @Override public List&lt;InventoryItem&gt; loadAll() {
+            List&lt;InventoryItem&gt; copy = new ArrayList&lt;&gt;();
+            for (InventoryItem i : rows.values()) copy.add(new InventoryItem(i.getId(), i.getName(), i.getQuantity()));
+            return copy;
+        }
+        @Override public long insertItem(String name, int quantity) {
+            if (failInsert) return -1;
+            rows.put(nextId, new InventoryItem(nextId, name, quantity));
+            return nextId++;
+        }
+        @Override public void updateQuantity(long id, int quantity) {
+            if (failUpdate) throw new RuntimeException(&quot;disk full&quot;);
+            rows.get(id).setQuantity(quantity);
+        }
+        @Override public void deleteItem(long id) { rows.remove(id); }
+    }
+
+    private FakeStore store;
+    private InventoryIndex index;
+
+    @Before
+    public void setUp() {
+        store = new FakeStore();
+        store.seed(&quot;Widget&quot;, 10);
+        store.seed(&quot;Gadget&quot;, 3);
+        store.seed(&quot;Gizmo&quot;, 5);
+        store.seed(&quot;Bolt&quot;, 6);
+        index = new InventoryIndex(store);
+        assertEquals(0, index.load());
+    }
+
+    private static List&lt;String&gt; names(List&lt;InventoryItem&gt; items) {
+        List&lt;String&gt; out = new ArrayList&lt;&gt;();
+        for (InventoryItem i : items) out.add(i.getName());
+        return out;
+    }
+
+    // ---- load ---------------------------------------------------------------
+
+    @Test
+    public void loadSkipsLegacyDuplicatesAndBlanksWithoutDeletingThem() {
+        FakeStore legacy = new FakeStore();
+        legacy.seed(&quot;Nails&quot;, 4);
+        legacy.seed(&quot;  nails &quot;, 9);   // same item, different case/spacing
+        legacy.seed(&quot;   &quot;, 1);        // blank
+        InventoryIndex idx = new InventoryIndex(legacy);
+        assertEquals(2, idx.load());
+        assertEquals(1, idx.size());
+        assertEquals(&quot;rows stay in the database&quot;, 3, legacy.rows.size());
+    }
+
+    @Test
+    public void loadTwiceDoesNotDoubleCount() {
+        index.load();
+        assertEquals(4, index.size());
+        assertEquals(4, index.all().size());
+        assertEquals(2, index.lowStock().size());
+    }
+
+    // ---- add / duplicates ---------------------------------------------------
+
+    @Test
+    public void addStoresAndIndexesNewItem() {
+        assertEquals(InventoryIndex.AddStatus.ADDED, index.add(&quot;Sprocket&quot;, 20));
+        assertNotNull(index.find(&quot;sprocket&quot;));
+        assertEquals(5, store.rows.size());
+        assertEquals(java.util.Collections.singletonList(&quot;Sprocket&quot;), names(index.search(&quot;spr&quot;)));
+    }
+
+    @Test
+    public void duplicateDetectionIgnoresCaseAndSpacing() {
+        assertEquals(InventoryIndex.AddStatus.DUPLICATE, index.add(&quot;widget&quot;, 1));
+        assertEquals(InventoryIndex.AddStatus.DUPLICATE, index.add(&quot;  WIDGET  &quot;, 1));
+        assertEquals(InventoryIndex.AddStatus.ADDED, index.add(&quot;Red   Widget&quot;, 1));
+        assertEquals(InventoryIndex.AddStatus.DUPLICATE, index.add(&quot;red widget&quot;, 1));
+        assertEquals(&quot;rejected adds never reach the database&quot;, 5, store.rows.size());
+    }
+
+    @Test
+    public void addValidatesInput() {
+        assertEquals(InventoryIndex.AddStatus.INVALID_NAME, index.add(&quot;   &quot;, 5));
+        assertEquals(InventoryIndex.AddStatus.INVALID_NAME, index.add(null, 5));
+        StringBuilder tooLong = new StringBuilder();
+        for (int i = 0; i &lt;= InventoryIndex.MAX_NAME_LENGTH; i++) tooLong.append(&#x27;x&#x27;);
+        assertEquals(InventoryIndex.AddStatus.INVALID_NAME, index.add(tooLong.toString(), 5));
+        assertEquals(InventoryIndex.AddStatus.INVALID_QUANTITY, index.add(&quot;Thing&quot;, 0));
+        assertEquals(InventoryIndex.AddStatus.INVALID_QUANTITY, index.add(&quot;Thing&quot;, -3));
+        assertEquals(InventoryIndex.AddStatus.INVALID_QUANTITY, index.add(&quot;Thing&quot;, InventoryIndex.MAX_QUANTITY + 1));
+        assertEquals(4, index.size());
+    }
+
+    @Test
+    public void failedInsertLeavesIndexUntouched() {
+        store.failInsert = true;
+        assertEquals(InventoryIndex.AddStatus.STORAGE_ERROR, index.add(&quot;Sprocket&quot;, 20));
+        assertNull(index.find(&quot;Sprocket&quot;));
+        assertEquals(4, index.size());
+    }
+
+    // ---- search -------------------------------------------------------------
+
+    @Test
+    public void searchIsPrefixCaseInsensitiveAndAlphabetical() {
+        assertEquals(java.util.Arrays.asList(&quot;Gadget&quot;, &quot;Gizmo&quot;), names(index.search(&quot;g&quot;)));
+        assertEquals(java.util.Arrays.asList(&quot;Gadget&quot;, &quot;Gizmo&quot;), names(index.search(&quot;G&quot;)));
+        assertEquals(java.util.Collections.singletonList(&quot;Gizmo&quot;), names(index.search(&quot;giz&quot;)));
+        assertTrue(index.search(&quot;zzz&quot;).isEmpty());
+        assertEquals(java.util.Arrays.asList(&quot;Bolt&quot;, &quot;Gadget&quot;, &quot;Gizmo&quot;, &quot;Widget&quot;), names(index.all()));
+    }
+
+    @Test
+    public void searchKeepsTrailingSpaceForMultiWordNames() {
+        index.add(&quot;Red Apple&quot;, 9);
+        index.add(&quot;Redwood Plank&quot;, 9);
+        assertEquals(java.util.Collections.singletonList(&quot;Red Apple&quot;), names(index.search(&quot;red &quot;)));
+        assertEquals(2, index.search(&quot;red&quot;).size());
+    }
+
+    @Test
+    public void searchPagesAndCountsWithoutBuildingEverything() {
+        for (int i = 0; i &lt; 50; i++) index.add(&quot;Bulk &quot; + String.format(&quot;%02d&quot;, i), 20);
+        assertEquals(50, index.countMatching(&quot;bulk&quot;));
+        assertEquals(51, index.countMatching(&quot;b&quot;));                // Bolt + 50 Bulk
+        List&lt;InventoryItem&gt; page = index.search(&quot;bulk&quot;, 10);
+        assertEquals(10, page.size());
+        assertEquals(&quot;Bulk 00&quot;, page.get(0).getName());
+        assertEquals(&quot;Bulk 09&quot;, page.get(9).getName());
+        assertEquals(0, index.countMatching(&quot;zzz&quot;));
+        index.remove(index.find(&quot;bulk 00&quot;));
+        assertEquals(49, index.countMatching(&quot;bulk&quot;));
+    }
+
+    // ---- low stock ----------------------------------------------------------
+
+    @Test
+    public void lowStockIsSortedLowestFirstAndIncludesTheThreshold() {
+        assertEquals(java.util.Arrays.asList(&quot;Gadget&quot;, &quot;Gizmo&quot;), names(index.lowStock()));   // 3, 5 ; Bolt (6) excluded
+    }
+
+    @Test
+    public void lowStockTiesBreakByName() {
+        index.add(&quot;Anvil&quot;, 3);
+        assertEquals(java.util.Arrays.asList(&quot;Anvil&quot;, &quot;Gadget&quot;, &quot;Gizmo&quot;), names(index.lowStock()));
+    }
+
+    @Test
+    public void lowStockCanBeNarrowedByPrefix() {
+        assertEquals(java.util.Collections.singletonList(&quot;Gadget&quot;), names(index.lowStock(&quot;ga&quot;)));
+        assertTrue(index.lowStock(&quot;w&quot;).isEmpty());   // Widget exists but is not low
+    }
+
+    // ---- quantity changes ---------------------------------------------------
+
+    @Test
+    public void changeQuantityReSortsTheStockView() {
+        InventoryItem widget = index.find(&quot;widget&quot;);
+        index.changeQuantity(widget, 1);
+        assertEquals(java.util.Arrays.asList(&quot;Widget&quot;, &quot;Gadget&quot;, &quot;Gizmo&quot;), names(index.lowStock()));
+        index.changeQuantity(widget, 50);
+        assertEquals(java.util.Arrays.asList(&quot;Gadget&quot;, &quot;Gizmo&quot;), names(index.lowStock()));
+        assertEquals(50, store.rows.get(widget.getId()).getQuantity());
+    }
+
+    @Test
+    public void alertFiresOnlyWhenCrossingIntoLowStock() {
+        assertTrue (InventoryIndex.crossedIntoLowStock(6, 5));    // normal step down
+        assertFalse(InventoryIndex.crossedIntoLowStock(5, 4));    // already low
+        assertTrue (InventoryIndex.crossedIntoLowStock(8, 3));    // jump past 5: old code missed this
+        assertFalse(InventoryIndex.crossedIntoLowStock(3, 8));    // restocking
+        assertFalse(InventoryIndex.crossedIntoLowStock(10, 6));   // still above
+        assertTrue (InventoryIndex.crossedIntoLowStock(6, 0));
+    }
+
+    @Test
+    public void changeQuantityReportsTheCrossing() {
+        InventoryItem bolt = index.find(&quot;bolt&quot;);                  // 6
+        assertTrue (index.changeQuantity(bolt, 5));
+        assertFalse(index.changeQuantity(bolt, 4));
+        assertFalse(index.changeQuantity(bolt, 9));
+        assertTrue (&quot;re-crossing after restock alerts again&quot;, index.changeQuantity(bolt, 5));
+    }
+
+    @Test
+    public void failedUpdateLeavesMemoryUnchanged() {
+        InventoryItem widget = index.find(&quot;widget&quot;);
+        store.failUpdate = true;
+        try {
+            index.changeQuantity(widget, 1);
+            fail(&quot;expected the store failure to propagate&quot;);
+        } catch (RuntimeException expected) { /* ok */ }
+        assertEquals(10, widget.getQuantity());
+        assertEquals(java.util.Arrays.asList(&quot;Gadget&quot;, &quot;Gizmo&quot;), names(index.lowStock()));
+    }
+
+    @Test
+    public void changeQuantityRejectsBadValuesAndForeignItems() {
+        InventoryItem widget = index.find(&quot;widget&quot;);
+        try { index.changeQuantity(widget, -1); fail(); } catch (IllegalArgumentException expected) { }
+        try { index.changeQuantity(widget, InventoryIndex.MAX_QUANTITY + 1); fail(); } catch (IllegalArgumentException expected) { }
+        try { index.changeQuantity(new InventoryItem(99, &quot;Widget&quot;, 10), 3); fail(); } catch (IllegalArgumentException expected) { }
+    }
+
+    // ---- remove -------------------------------------------------------------
+
+    @Test
+    public void removeClearsEveryStructureAndTheStore() {
+        InventoryItem gadget = index.find(&quot;gadget&quot;);
+        index.remove(gadget);
+        assertNull(index.find(&quot;gadget&quot;));
+        assertEquals(java.util.Collections.singletonList(&quot;Gizmo&quot;), names(index.search(&quot;g&quot;)));
+        assertEquals(java.util.Collections.singletonList(&quot;Gizmo&quot;), names(index.lowStock()));
+        assertFalse(store.rows.containsKey(gadget.getId()));
+        assertEquals(3, index.size());
+    }
+
+    @Test
+    public void nameIsReusableAfterRemoval() {
+        index.remove(index.find(&quot;gadget&quot;));
+        assertEquals(InventoryIndex.AddStatus.ADDED, index.add(&quot;Gadget&quot;, 40));
+        assertEquals(40, index.find(&quot;gadget&quot;).getQuantity());
+    }
+
+    @Test
+    public void removingAnItemTwiceIsRejected() {
+        InventoryItem gadget = index.find(&quot;gadget&quot;);
+        index.remove(gadget);
+        try { index.remove(gadget); fail(); } catch (IllegalArgumentException expected) { }
+    }
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

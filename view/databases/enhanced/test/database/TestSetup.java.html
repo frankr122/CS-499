@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TestSetup.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../index.html">Home</a><a href="../../../../../software.html">Software Design</a><a href="../../../../../algorithms.html">Algorithms</a><a href="../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../code-databases-enhanced.html">Enhanced code</a> &rsaquo; test/database/TestSetup.java</p>
+<h1>TestSetup.java</h1>
+<p><a class="btn" href="../../../../../code/databases/enhanced/test/database/TestSetup.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package database;
+
+import security.User;
+
+//helper for the tests: in-memory database plus an admin and a viewer
+public class TestSetup {
+	public Database db;
+	public Crypto crypto;
+	public User admin;
+	public User viewer;
+
+	public TestSetup() {
+		try {
+			db = new Database(&quot;:memory:&quot;);
+		} catch (java.sql.SQLException e) {
+			throw new RuntimeException(e);
+		}
+		crypto = new Crypto(&quot;test passphrase&quot;);
+		db.addUser(&quot;admin&quot;, &quot;adminpass1&quot;, true);
+		db.addUser(&quot;viewer&quot;, &quot;viewerpass1&quot;, false);
+		admin = db.login(&quot;admin&quot;, &quot;adminpass1&quot;);
+		viewer = db.login(&quot;viewer&quot;, &quot;viewerpass1&quot;);
+	}
+
+	public void close() {
+		db.close();
+	}
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

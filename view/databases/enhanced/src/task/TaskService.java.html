@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskService.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../index.html">Home</a><a href="../../../../../software.html">Software Design</a><a href="../../../../../algorithms.html">Algorithms</a><a href="../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../code-databases-enhanced.html">Enhanced code</a> &rsaquo; src/task/TaskService.java</p>
+<h1>TaskService.java</h1>
+<p><a class="btn" href="../../../../../code/databases/enhanced/src/task/TaskService.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package task;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+import database.Crypto;
+import database.Database;
+import security.User;
+
+//stores tasks in the database, same as ContactService
+public class TaskService {
+
+	private final Database db;
+	private final Crypto crypto;
+	private final User user;
+
+	public TaskService(Database db, Crypto crypto, User user) {
+		if (user == null) {
+			throw new IllegalArgumentException(&quot;Log in first&quot;);
+		}
+		this.db = db;
+		this.crypto = crypto;
+		this.user = user;
+	}
+
+	//only admins can add, update or delete
+	private void checkAdmin(String action, String id) {
+		if (!user.isAdmin()) {
+			db.log(user.getUsername(), action, id, &quot;DENIED&quot;);
+			throw new SecurityException(&quot;You do not have permission to do that&quot;);
+		}
+	}
+
+	//add task
+	public void addTask(Task task) {
+		checkAdmin(&quot;ADD_TASK&quot;, task.getID());
+		if (read(task.getID()) != null) {
+			db.log(user.getUsername(), &quot;ADD_TASK&quot;, task.getID(), &quot;FAILED&quot;);
+			throw new IllegalArgumentException(&quot;Task ID already exists.&quot;);
+		}
+		String sql = &quot;INSERT INTO tasks (task_id, name, description) VALUES (?, ?, ?)&quot;;
+		try (PreparedStatement ps = db.getConnection().prepareStatement(sql)) {
+			ps.setString(1, task.getID());
+			ps.setString(2, task.getName());
+			ps.setString(3, crypto.encrypt(task.getDescription()));
+			ps.executeUpdate();
+		} catch (SQLException e) {
+			throw new IllegalStateException(&quot;Database error&quot;, e);
+		}
+		db.log(user.getUsername(), &quot;ADD_TASK&quot;, task.getID(), &quot;OK&quot;);
+	}
+
+	//delete task
+	public void deleteTask(String taskID) {
+		checkAdmin(&quot;DELETE_TASK&quot;, taskID);
+		if (read(taskID) == null) {
+			db.log(user.getUsername(), &quot;DELETE_TASK&quot;, taskID, &quot;FAILED&quot;);
+			return;
+		}
+		try (PreparedStatement ps = db.getConnection().prepareStatement(&quot;DELETE FROM tasks WHERE task_id = ?&quot;)) {
+			ps.setString(1, taskID);
+			ps.executeUpdate();
+		} catch (SQLException e) {
+			throw new IllegalStateException(&quot;Database error&quot;, e);
+		}
+		db.log(user.getUsername(), &quot;DELETE_TASK&quot;, taskID, &quot;OK&quot;);
+	}
+
+	//update task name
+	public void updateTaskName(String taskID, String newName) {
+		checkAdmin(&quot;UPDATE_TASK&quot;, taskID);
+		Task task = read(taskID);
+		if (task == null) {
+			db.log(user.getUsername(), &quot;UPDATE_TASK&quot;, taskID, &quot;FAILED&quot;);
+			return;
+		}
+		task.setName(newName);
+		save(task);
+	}
+
+	//update task description
+	public void updateTaskDescription(String taskID, String newDescription) {
+		checkAdmin(&quot;UPDATE_TASK&quot;, taskID);
+		Task task = read(taskID);
+		if (task == null) {
+			db.log(user.getUsername(), &quot;UPDATE_TASK&quot;, taskID, &quot;FAILED&quot;);
+			return;
+		}
+		task.setDescription(newDescription);
+		save(task);
+	}
+
+	private void save(Task task) {
+		String sql = &quot;UPDATE tasks SET name = ?, description = ? WHERE task_id = ?&quot;;
+		try (PreparedStatement ps = db.getConnection().prepareStatement(sql)) {
+			ps.setString(1, task.getName());
+			ps.setString(2, crypto.encrypt(task.getDescription()));
+			ps.setString(3, task.getID());
+			ps.executeUpdate();
+		} catch (SQLException e) {
+			throw new IllegalStateException(&quot;Database error&quot;, e);
+		}
+		db.log(user.getUsername(), &quot;UPDATE_TASK&quot;, task.getID(), &quot;OK&quot;);
+	}
+
+	//returns the task, or null if not found
+	public Task getTask(String taskID) {
+		Task task = read(taskID);
+		db.log(user.getUsername(), &quot;GET_TASK&quot;, taskID, task == null ? &quot;FAILED&quot; : &quot;OK&quot;);
+		return task;
+	}
+
+	//reads and decrypts one task (no logging)
+	private Task read(String taskID) {
+		String sql = &quot;SELECT name, description FROM tasks WHERE task_id = ?&quot;;
+		try (PreparedStatement ps = db.getConnection().prepareStatement(sql)) {
+			ps.setString(1, taskID);
+			ResultSet rs = ps.executeQuery();
+			if (!rs.next()) {
+				return null;
+			}
+			return new Task(taskID, rs.getString(1), crypto.decrypt(rs.getString(2)));
+		} catch (SQLException e) {
+			throw new IllegalStateException(&quot;Database error&quot;, e);
+		}
+	}
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

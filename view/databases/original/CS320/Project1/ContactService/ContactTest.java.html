@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ContactTest.java | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../../../index.html">Home</a><a href="../../../../../../software.html">Software Design</a><a href="../../../../../../algorithms.html">Algorithms</a><a href="../../../../../../databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../../../databases.html">Databases</a> &rsaquo; <a href="../../../../../../code-databases-original.html">Original code</a> &rsaquo; CS320/Project1/ContactService/ContactTest.java</p>
+<h1>ContactTest.java</h1>
+<p><a class="btn" href="../../../../../../code/databases/original/CS320/Project1/ContactService/ContactTest.java" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>package contact;
+
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+
+public class ContactTest {
+	
+	@Test
+	//test contact creation
+	void testCreateContact() {
+		Contact contact new Contact(&quot;1&quot;, &quot;Joe&quot;, &quot;Bob&quot;, &quot;7898675309&quot;, &quot;369 Test Street&quot;);
+		assertEquals(&quot;1&quot;,contact.getContactID);
+		assertEquals(&quot;Joe&quot;,contact.getFirstName);
+		assertEquals(&quot;Bob&quot;,contact.getLastName);
+		assertEquals(&quot;7898675309&quot;,contact.getPhoneNumber);
+		assertEquals(&quot;369 Test Street&quot;,contact.getAddress);
+	}
+	
+	@Test
+	//test rejection of null first name
+	void testNullFirstName() {
+		assertThrows(IllegalArgumentException.class, () -&gt; {
+			new Contact(&quot;1&quot;, null, &quot;Bob&quot;, &quot;7898675309&quot;, &quot;369 Test Street&quot;);
+		});
+		
+	}
+	@Test
+	//test rejection of null last name
+	void testNullLastName() {
+		assertThrows(IllegalArgumentException.class, () -&gt; {
+			new Contact(&quot;1&quot;, &quot;Joe&quot;, null, &quot;7898675309&quot;, &quot;369 Test Street&quot;);
+		});
+		
+	}
+	@Test
+	//test rejection of contact id if too long
+	void testLongContactID() {
+		assertThrows(IllegalArgumentException.class, () -&gt; {
+			new Contact(&quot;12345678910&quot;, &quot;Joe&quot;, &quot;Bob&quot;, &quot;7898675309&quot;, &quot;369 Test Street&quot;);
+		});
+		
+	}
+	@Test
+	//test rejection of invalid phone number
+	void testPhoneNumInvalid() {
+
+		assertThrows(IllegalArgumentException.class, () -&gt; {
+
+			new Contact(&quot;1&quot;, &quot;Joe&quot;, &quot;Bob&quot;, &quot;7898675a&quot;, &quot;369 Test Street&quot;);
+
+		});
+	}
+	//test rejection of invalid address
+	@Test
+	void testAddressIncorrect() {
+		assertThrows(IllegalArgumentException.class, () -&gt; {
+			new Contact(&quot;1&quot;, &quot;Joe&quot;, &quot;Bob&quot;, &quot;7898675309&quot;, &quot;36954864513864517451&quot;);
+		});
+
+}
+}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

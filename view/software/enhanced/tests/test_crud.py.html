@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>test_crud.py | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../index.html">Home</a><a href="../../../../software.html" aria-current="page">Software Design</a><a href="../../../../algorithms.html">Algorithms</a><a href="../../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../software.html">Software Design and Engineering</a> &rsaquo; <a href="../../../../code-software-enhanced.html">Enhanced code</a> &rsaquo; tests/test_crud.py</p>
+<h1>test_crud.py</h1>
+<p><a class="btn" href="../../../../code/software/enhanced/tests/test_crud.py" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>import pytest
+
+from tests.conftest import GOOD_FORM
+from validation import ValidationError
+
+
+def test_read_returns_everything_without_object_ids(shelter):
+    rows = shelter.read({})
+    assert len(rows) == 10
+    assert &quot;_id&quot; not in rows[0]
+
+
+def test_read_with_a_filter(shelter):
+    rows = shelter.read({&quot;animal_type&quot;: &quot;Dog&quot;, &quot;breed&quot;: {&quot;$regex&quot;: &quot;Bloodhound&quot;}})
+    assert rows and all(&quot;Bloodhound&quot; in r[&quot;breed&quot;] for r in rows)
+
+
+def test_create_gets_the_next_record_number(shelter):
+    assert shelter.create(GOOD_FORM) == 11
+    assert shelter.read({&quot;rec_num&quot;: 11})[0][&quot;breed&quot;] == &quot;Beagle&quot;
+
+
+def test_bad_create_adds_nothing(shelter, collection):
+    with pytest.raises(ValidationError):
+        shelter.create(dict(GOOD_FORM, breed={&quot;$ne&quot;: &quot;&quot;}))
+    assert collection.count_documents({}) == 10
+
+
+@pytest.mark.parametrize(&quot;query&quot;, [{}, None, {&quot;rec_num&quot;: {&quot;$gte&quot;: 0}}])
+def test_delete_refuses_empty_or_operator_queries(shelter, collection, query):
+    with pytest.raises(ValidationError):
+        shelter.delete(query)
+    assert collection.count_documents({}) == 10
+
+
+def test_delete_removes_one_record_by_default(shelter, collection):
+    assert shelter.delete({&quot;animal_type&quot;: &quot;Dog&quot;}) == 1
+    assert collection.count_documents({}) == 9
+
+
+def test_delete_many_only_when_asked(shelter, collection):
+    assert shelter.delete({&quot;animal_type&quot;: &quot;Dog&quot;}, many=True) == 10
+    assert collection.count_documents({}) == 0
+
+
+def test_update_one_record(shelter):
+    assert shelter.update({&quot;rec_num&quot;: 2}, {&quot;name&quot;: &quot;Fido&quot;}) == 1
+    assert shelter.read({&quot;rec_num&quot;: 2})[0][&quot;name&quot;] == &quot;Fido&quot;
+
+
+def test_update_refuses_empty_query_and_bad_values(shelter):
+    with pytest.raises(ValidationError):
+        shelter.update({}, {&quot;name&quot;: &quot;x&quot;})
+    with pytest.raises(ValidationError):
+        shelter.update({&quot;rec_num&quot;: 2}, {&quot;name&quot;: {&quot;$set&quot;: &quot;x&quot;}})
+
+
+def test_next_record_number_on_empty_collection():
+    import mongomock
+    from CRUD_Python_Module import AnimalShelter
+    assert AnimalShelter(collection=mongomock.MongoClient().db.empty).next_record_number() == 1
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

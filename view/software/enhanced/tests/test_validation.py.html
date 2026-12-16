@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>test_validation.py | Rebekah Frank</title>
+<link rel="stylesheet" href="../../../../css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="../../../../index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="../../../../index.html">Home</a><a href="../../../../software.html" aria-current="page">Software Design</a><a href="../../../../algorithms.html">Algorithms</a><a href="../../../../databases.html">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<p class="crumbs"><a href="../../../../software.html">Software Design and Engineering</a> &rsaquo; <a href="../../../../code-software-enhanced.html">Enhanced code</a> &rsaquo; tests/test_validation.py</p>
+<h1>test_validation.py</h1>
+<p><a class="btn" href="../../../../code/software/enhanced/tests/test_validation.py" download>Download file</a></p>
+<pre class="code" tabindex="0"><code>import pytest
+
+from tests.conftest import GOOD_FORM
+from validation import ValidationError, safe_query, validate_animal
+
+
+def test_good_form_is_cleaned_and_numbers_converted():
+    cleaned = validate_animal(GOOD_FORM)
+    assert cleaned[&quot;age_upon_outcome_in_weeks&quot;] == 20.0
+    assert cleaned[&quot;breed&quot;] == &quot;Beagle&quot;
+
+
+def test_missing_required_field_is_reported():
+    form = dict(GOOD_FORM, breed=&quot;&quot;)
+    with pytest.raises(ValidationError, match=&quot;breed is required&quot;):
+        validate_animal(form)
+
+
+def test_unknown_field_refused():
+    with pytest.raises(ValidationError):
+        validate_animal(dict(GOOD_FORM, is_admin=&quot;yes&quot;))
+
+
+@pytest.mark.parametrize(&quot;bad&quot;, [{&quot;$ne&quot;: &quot;&quot;}, [&quot;Beagle&quot;], 42])
+def test_text_must_be_text(bad):
+    with pytest.raises(ValidationError):
+        validate_animal(dict(GOOD_FORM, breed=bad))
+
+
+@pytest.mark.parametrize(&quot;bad&quot;, [&quot;$where&quot;, &quot;a{b}&quot;, &#x27;say &quot;hi&quot;&#x27;])
+def test_operator_characters_refused(bad):
+    with pytest.raises(ValidationError):
+        validate_animal(dict(GOOD_FORM, name=bad))
+
+
+def test_names_like_real_data_are_fine():
+    for name in [&quot;*Milo&quot;, &quot;Mary-Jane&quot;, &quot;O&#x27;Brien&quot;, &quot;&quot;]:
+        assert validate_animal(dict(GOOD_FORM, name=name))[&quot;name&quot;] == name
+
+
+@pytest.mark.parametrize(&quot;field,value&quot;, [
+    (&quot;location_lat&quot;, &quot;95&quot;), (&quot;location_long&quot;, &quot;-200&quot;),
+    (&quot;age_upon_outcome_in_weeks&quot;, &quot;-5&quot;), (&quot;location_lat&quot;, &quot;abc&quot;),
+    (&quot;location_lat&quot;, &quot;nan&quot;), (&quot;location_lat&quot;, True),
+])
+def test_bad_numbers_refused(field, value):
+    with pytest.raises(ValidationError):
+        validate_animal(dict(GOOD_FORM, **{field: value}))
+
+
+def test_animal_type_must_be_in_the_list():
+    with pytest.raises(ValidationError):
+        validate_animal(dict(GOOD_FORM, animal_type=&quot;Dragon&quot;))
+
+
+@pytest.mark.parametrize(&quot;query&quot;, [{}, None, {&quot;$where&quot;: &quot;1&quot;},
+                                   {&quot;rec_num&quot;: {&quot;$ne&quot;: 0}}, {&quot;password&quot;: &quot;x&quot;}])
+def test_unsafe_queries_refused(query):
+    with pytest.raises(ValidationError):
+        safe_query(query)
+
+
+def test_simple_query_allowed():
+    assert safe_query({&quot;rec_num&quot;: 3}) == {&quot;rec_num&quot;: 3}
+</code></pre>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>

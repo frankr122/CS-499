@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enhancement Three: Databases | Rebekah Frank</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <p class="brand"><a href="index.html">Rebekah Frank</a><span>CS 499 ePortfolio</span></p>
+    <nav aria-label="Main"><a href="index.html">Home</a><a href="software.html">Software Design</a><a href="algorithms.html">Algorithms</a><a href="databases.html" aria-current="page">Databases</a></nav>
+  </div>
+</header>
+<main id="main" class="wrap">
+<h1>Enhancement Three: Databases</h1>
+<p class="lead">Contact, Task and Appointment Services (CS 320)</p>
+<p>Contact, task and appointment services that moved from HashMaps to an encrypted SQLite database with login, roles, backups and an activity log.</p>
+<div class="cards two">
+  <a class="card" href="code-databases-original.html"><strong>Original code</strong><span>The project before my changes</span></a>
+  <a class="card" href="code-databases-enhanced.html"><strong>Enhanced code</strong><span>The project after my changes</span></a>
+</div>
+<section class="narr">
+<h2 class="sec">Narrative</h2>
+<p>This artifact is a Java application originally made for CS 320 (2026 C-1 Jan-Mar). It features services for contacts, tasks, and appointments. It checks every record before it gets saved and has JUnit tests. All the data was stored locally in HashMaps, so it was lost when the program was closed.</p>
+<p>I chose this project as it handles different types of private information such as phone numbers and addresses but keeps it in memory with no protection or history. Because of those reasons, it made it a good choice for database and security enhancement.</p>
+<p>I moved the data to a SQLite database and added these things:</p>
+<ul><li>Encryption of private fields with AES-GCM.</li><li>Login with hashed passwords, where admins can change data and others can only read.</li><li>Prepared statements, tested with SQL injection strings.</li><li>A backup at every start and an activity log with no private data.</li></ul>
+<p>I fixed some of the original compile errors and wrote a total of 49 tests which demonstrates that I can design a database with secure code.</p>
+<p>There were several new elements that I learned while enhancing this project.</p>
+<p>Deciding where the key would go took far longer than writing the code itself. I put it in an environment variable. Originally, I wanted to use PBKDF2, but ran out of time and used a SHA-256 hash instead. It still functions and is secure, but is weaker, and is something I want to practice with enhancing in the future.</p>
+<p>Something else I learned is that prepared statements only protect values, and not the column names. That is why updates load the record, change and save to a whole row. Another surprise that I encountered was that the future date check for appointments broke loading saved ones, so I had to change that and load them in a different way. Additionally, it was my first time using the Xerial SQLite driver, and the setup took a few tries before I got it correctly functioning. My instructor&#x27;s feedback was positive and did not ask for changes, and it pointed to the encryption, access controls and backups as strong parts of the work, so I kept my approach and listed the remaining gaps myself.</p>
+<p>With this project, I have fully met the security outcome. It demonstrates the beginnings of critical security enhancements on a basic project. However, more enhancements could be made through further field encryption, adding limits to login attempts, and adding more backups (rather than just at startup.)</p>
+
+<p><a class="btn" href="docs/Narrative_Databases.docx" download>Download the narrative (Word)</a></p>
+</section>
+</main>
+<footer class="site"><div class="wrap"><p>Rebekah Frank &middot; CS 499 Capstone &middot; Southern New Hampshire University</p></div></footer>
+</body>
+</html>
